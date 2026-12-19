@@ -24,7 +24,6 @@ export function getSystemPrefersDark(): boolean {
 export function applyTheme(resolved: ResolvedTheme, doc: Document = document): void {
   const root = doc.documentElement;
   root.dataset.theme = resolved;
-  root.style.colorScheme = resolved;
   let meta = doc.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!meta) {
     meta = doc.createElement("meta");

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { applyTheme, resolveTheme, THEME_COLORS } from "./theme";
+import { applyTheme, getSystemPrefersDark, resolveTheme, THEME_COLORS } from "./theme";
 
 function themeMeta(): HTMLMetaElement {
   const meta = document.createElement("meta");
@@ -29,17 +29,15 @@ describe("resolveTheme", () => {
 });
 
 describe("applyTheme", () => {
-  it("sets the root theme, color-scheme and theme-color meta", () => {
+  it("sets the root theme and theme-color meta", () => {
     themeMeta();
     applyTheme("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(document.documentElement.style.colorScheme).toBe("dark");
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(
       THEME_COLORS.dark,
     );
     applyTheme("light");
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(document.documentElement.style.colorScheme).toBe("light");
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(
       THEME_COLORS.light,
     );
@@ -50,5 +48,11 @@ describe("applyTheme", () => {
     const meta = document.querySelector('meta[name="theme-color"]');
     expect(meta).not.toBeNull();
     expect(meta?.getAttribute("content")).toBe(THEME_COLORS.dark);
+  });
+});
+
+describe("getSystemPrefersDark", () => {
+  it("returns false when matchMedia is unavailable", () => {
+    expect(getSystemPrefersDark()).toBe(false);
   });
 });

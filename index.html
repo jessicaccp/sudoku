@@ -6,48 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fcfcf9" />
     <meta name="description" content="Unlimited Sudoku puzzles with a minimalist interface." />
-    <script>
-      (() => {
-        let settings = null;
-        try {
-          const raw = localStorage.getItem("sudoku.settings.v1");
-          if (raw) {
-            settings = JSON.parse(raw);
-          }
-        } catch {
-          settings = null;
-        }
-        let preference = "system";
-        if (settings && (settings.theme === "light" || settings.theme === "dark" || settings.theme === "system")) {
-          preference = settings.theme;
-        }
-        let language = settings && (settings.language === "en" || settings.language === "pt-BR") ? settings.language : "";
-        if (!language) {
-          const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
-          for (const candidate of languages) {
-            const tag = String(candidate || "").toLowerCase();
-            if (tag === "pt" || tag.startsWith("pt-")) {
-              language = "pt-BR";
-              break;
-            }
-            if (tag === "en" || tag.startsWith("en-")) {
-              language = "en";
-              break;
-            }
-          }
-          language = language || "en";
-        }
-        const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
-        const resolved = preference === "system" ? (prefersDark ? "dark" : "light") : preference;
-        document.documentElement.dataset.theme = resolved;
-        document.documentElement.lang = language;
-        document.documentElement.style.colorScheme = resolved;
-        const themeColor = document.querySelector('meta[name="theme-color"]');
-        if (themeColor) {
-          themeColor.setAttribute("content", resolved === "dark" ? "#101214" : "#fcfcf9");
-        }
-      })();
-    </script>
+    <meta name="referrer" content="no-referrer" />
     <title>Sudoku</title>
   </head>
   <body>
