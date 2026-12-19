@@ -21,6 +21,7 @@ copy the rule elsewhere.
 
 ## Repository rules
 
+- Base every action or decision on a documented standard, a project requirement, an explicit user decision or demonstrated benefit. When no basis exists, surface the gap and confirm before creating files, rules, dependencies or abstractions.
 - Write all repository content in English: code, comments, docs, tests and commits.
 - Do not expose tooling or process in the repository. Do not use a real person's name in
   examples.
