@@ -124,4 +124,4 @@ Review outcomes:
   `docs:`, `test:` or `chore:`. No multi-paragraph body.
 - One responsibility per commit. Do not mix unrelated refactors, formatting and behavior
   changes.
-- A reading, review or discussion task produces no commit.
+- When work in this repository is finished, commit by responsibility and push to the remote without waiting for a separate order. A reading, review or discussion task produces no commit.
