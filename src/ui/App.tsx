@@ -1,4 +1,4 @@
-import { useReducer, useState } from "react";
+import { useCallback, useReducer, useState } from "react";
 import { generate, randomSeed } from "../domain/generator";
 import type { Digit } from "../domain/types";
 import { createGame, gameReducer } from "../game/reducer";
@@ -8,8 +8,10 @@ import { ActionBar } from "./ActionBar";
 import { Board } from "./Board";
 import { DigitPad } from "./DigitPad";
 import { LocaleProvider } from "./i18n/context";
+import { ShortcutsDialog } from "./ShortcutsDialog";
 import { TopBar } from "./TopBar";
 import { ThemeProvider } from "./theme-context";
+import { useGameShortcuts } from "./use-game-shortcuts";
 
 function createInitialGame(): GameState {
   return createGame(generate(randomSeed(), "easy"));
@@ -18,6 +20,17 @@ function createInitialGame(): GameState {
 function GameScreen() {
   const [settings] = useState(loadSettings);
   const [state, dispatch] = useReducer(gameReducer, undefined, createInitialGame);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const openShortcuts = useCallback(() => setShortcutsOpen(true), []);
+  const closeShortcuts = useCallback(() => setShortcutsOpen(false), []);
+
+  useGameShortcuts({
+    state,
+    autoCleanNotes: settings.autoCleanNotes,
+    enabled: !shortcutsOpen,
+    dispatch,
+    onShowShortcuts: openShortcuts,
+  });
 
   return (
     <div className="game-shell">
@@ -58,6 +71,7 @@ function GameScreen() {
           />
         </main>
       </div>
+      {shortcutsOpen && <ShortcutsDialog onClose={closeShortcuts} />}
     </div>
   );
 }

@@ -62,4 +62,104 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "Resume" }));
     expect(screen.queryByText("Paused")).not.toBeInTheDocument();
   });
+
+  it("supports keyboard placement, notes, erase, undo, redo and pause", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const emptyCell = screen
+      .getAllByRole("gridcell")
+      .find((cell) => cell.getAttribute("aria-label")?.endsWith("empty"));
+    if (!emptyCell) {
+      throw new Error("No empty cell rendered");
+    }
+    await user.click(emptyCell);
+    await user.keyboard("5");
+    expect(screen.getByRole("gridcell", { selected: true })).not.toHaveAccessibleName(/empty$/);
+
+    await user.keyboard("{Backspace}");
+    expect(screen.getByRole("gridcell", { selected: true })).toHaveAccessibleName(/empty$/);
+
+    await user.keyboard("6");
+    await user.keyboard("{Delete}");
+    expect(screen.getByRole("gridcell", { selected: true })).toHaveAccessibleName(/empty$/);
+
+    await user.keyboard("n");
+    expect(screen.getByRole("button", { name: "Notes" })).toHaveAttribute("aria-pressed", "true");
+    await user.keyboard("3");
+    expect(screen.getByRole("gridcell", { selected: true })).toHaveAccessibleName(/notes 3$/);
+    await user.keyboard("n");
+    expect(screen.getByRole("button", { name: "Notes" })).toHaveAttribute("aria-pressed", "false");
+
+    const modifier = /mac/i.test(navigator.userAgent) ? "Meta" : "Control";
+    await user.keyboard(`{${modifier}>}z{/${modifier}}`);
+    expect(screen.getByRole("gridcell", { selected: true })).toHaveAccessibleName(/empty$/);
+    await user.keyboard(`{${modifier}>}{Shift>}z{/Shift}{/${modifier}}`);
+    expect(screen.getByRole("gridcell", { selected: true })).toHaveAccessibleName(/notes 3$/);
+
+    await user.keyboard("p");
+    expect(screen.getByText("Paused")).toBeInTheDocument();
+    await user.keyboard("{Backspace}");
+    await user.keyboard(`{${modifier}>}z{/${modifier}}`);
+    await user.keyboard("p");
+    expect(screen.queryByText("Paused")).not.toBeInTheDocument();
+    expect(screen.getByRole("gridcell", { selected: true })).toHaveAccessibleName(/notes 3$/);
+  });
+
+  it("opens keyboard shortcuts on ? and closes on Escape", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const firstCell = screen.getAllByRole("gridcell")[0];
+    if (!firstCell) {
+      throw new Error("No grid cell rendered");
+    }
+    await user.click(firstCell);
+    const selectedLabel = firstCell.getAttribute("aria-label") ?? "";
+    await user.keyboard("?");
+
+    const dialog = screen.getByRole("dialog", { name: "Keyboard shortcuts" });
+    expect(within(dialog).getByText("Place a digit in the selected cell")).toBeInTheDocument();
+    expect(dialog).toHaveFocus();
+    const closeButton = within(dialog).getByRole("button", { name: "Close" });
+    await user.tab();
+    expect(closeButton).toHaveFocus();
+
+    await user.keyboard("5");
+    expect(screen.getByRole("gridcell", { selected: true })).toHaveAttribute(
+      "aria-label",
+      selectedLabel,
+    );
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Keyboard shortcuts" })).not.toBeInTheDocument();
+    expect(firstCell).toHaveFocus();
+
+    await user.keyboard("?");
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog", { name: "Keyboard shortcuts" })).not.toBeInTheDocument();
+    expect(firstCell).toHaveFocus();
+  });
+
+  it("ignores shortcuts while typing in a form field", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const emptyCell = screen
+      .getAllByRole("gridcell")
+      .find((cell) => cell.getAttribute("aria-label")?.endsWith("empty"));
+    if (!emptyCell) {
+      throw new Error("No empty cell rendered");
+    }
+    await user.click(emptyCell);
+    const input = document.createElement("input");
+    document.body.append(input);
+    input.focus();
+    try {
+      await user.keyboard("5n");
+      expect(screen.getByRole("gridcell", { selected: true })).toHaveAccessibleName(/empty$/);
+      expect(screen.getByRole("button", { name: "Notes" })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+    } finally {
+      input.remove();
+    }
+  });
 });

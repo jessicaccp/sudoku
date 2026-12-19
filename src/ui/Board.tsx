@@ -1,6 +1,7 @@
 // biome-ignore-all lint/a11y/noRedundantRoles: flex/grid layout strips the implicit table roles, so rows and rowgroups stay explicit.
 // biome-ignore-all lint/a11y/noNoninteractiveElementToInteractiveRole: ARIA grid widgets are laid out on table elements.
-import { columnOf, DIGITS, digitBit, PEERS, ROWS, rowOf } from "../domain/board";
+import { useRef } from "react";
+import { columnOf, DIGITS, digitBit, indexOf, PEERS, ROWS, rowOf, SIZE } from "../domain/board";
 import { conflictsOf } from "../game/reducer";
 import type { GameState } from "../game/types";
 import { useLocale } from "./i18n/context";
@@ -12,8 +13,31 @@ interface BoardProps {
   readonly onSelect: (index: number) => void;
 }
 
+function moveSelection(index: number, key: string): number | null {
+  let nextRow = rowOf(index);
+  let nextColumn = columnOf(index);
+  switch (key) {
+    case "ArrowLeft":
+      nextColumn = Math.max(0, nextColumn - 1);
+      break;
+    case "ArrowRight":
+      nextColumn = Math.min(SIZE - 1, nextColumn + 1);
+      break;
+    case "ArrowUp":
+      nextRow = Math.max(0, nextRow - 1);
+      break;
+    case "ArrowDown":
+      nextRow = Math.min(SIZE - 1, nextRow + 1);
+      break;
+    default:
+      return null;
+  }
+  return indexOf(nextRow, nextColumn);
+}
+
 export function Board({ state, highlightPeers, highlightSameDigit, onSelect }: BoardProps) {
   const { t, formatNumber } = useLocale();
+  const cellRefs = useRef<Array<HTMLTableCellElement | null>>([]);
   const conflicts = conflictsOf(state);
   const selectedIndex = state.selected;
   const selectedValue = selectedIndex === null ? 0 : (state.values[selectedIndex] ?? 0);
@@ -88,12 +112,32 @@ export function Board({ state, highlightPeers, highlightSameDigit, onSelect }: B
           aria-label={label}
           aria-selected={isSelected}
           tabIndex={index === tabbableIndex ? 0 : -1}
+          ref={(element) => {
+            cellRefs.current[index] = element;
+          }}
+          onFocus={() => {
+            if (selectedIndex !== index) {
+              onSelect(index);
+            }
+          }}
           onClick={() => onSelect(index)}
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === " ") {
               event.preventDefault();
               onSelect(index);
+              return;
             }
+            const nextIndex = moveSelection(index, event.key);
+            if (nextIndex === null) {
+              return;
+            }
+            event.preventDefault();
+            const nextCell = cellRefs.current[nextIndex];
+            if (nextCell) {
+              nextCell.focus();
+              return;
+            }
+            onSelect(nextIndex);
           }}
         >
           {value !== 0 && (

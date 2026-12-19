@@ -1,4 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useReducer } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { emptyGrid, gridWithCells, patternGrid } from "../../tests/fixtures/grid";
 import { CELL_COUNT } from "../domain/board";
@@ -36,6 +38,20 @@ function renderBoard(
         onSelect={options.onSelect ?? (() => {})}
       />
     </LocaleProvider>,
+  );
+}
+
+function InteractiveBoard() {
+  const [state, dispatch] = useReducer(gameReducer, undefined, initialState);
+  return (
+    <LocaleProvider>
+      <Board
+        state={state}
+        highlightPeers
+        highlightSameDigit
+        onSelect={(index) => dispatch({ type: "select", index })}
+      />
+    </LocaleProvider>
   );
 }
 
@@ -145,6 +161,35 @@ describe("Board", () => {
     expect(screen.getByRole("gridcell", { name: "Row 1, column 4, empty" })).not.toHaveClass(
       "cell-peer",
     );
+  });
+
+  it("selects the focused cell and moves selection with arrow keys", async () => {
+    const user = userEvent.setup();
+    render(<InteractiveBoard />);
+    const cells = screen.getAllByRole("gridcell");
+
+    await user.tab();
+    expect(cells[0]).toHaveFocus();
+    expect(screen.getByRole("gridcell", { selected: true })).toBe(cells[0]);
+
+    await user.keyboard("{ArrowRight}");
+    const firstMove = screen.getByRole("gridcell", { selected: true });
+    expect(firstMove).toHaveAccessibleName("Row 1, column 2, empty");
+    expect(firstMove).toHaveFocus();
+    expect(firstMove).toHaveAttribute("tabindex", "0");
+    expect(cells[0]).toHaveAttribute("tabindex", "-1");
+
+    await user.keyboard("{ArrowDown}");
+    const secondMove = screen.getByRole("gridcell", { selected: true });
+    expect(secondMove).toHaveAccessibleName("Row 2, column 2, empty");
+    expect(secondMove).toHaveFocus();
+    expect(secondMove).toHaveAttribute("tabindex", "0");
+
+    await user.keyboard("{ArrowUp}{ArrowLeft}{ArrowUp}{ArrowLeft}");
+    const clamped = screen.getByRole("gridcell", { selected: true });
+    expect(clamped).toHaveAccessibleName("Row 1, column 1, 1, given");
+    expect(clamped).toHaveFocus();
+    expect(clamped).toHaveAttribute("tabindex", "0");
   });
 
   it("covers the board while paused", () => {
