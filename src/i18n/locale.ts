@@ -3,7 +3,7 @@ export const LOCALES = ["en", "pt-BR"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export function isLocale(value: unknown): value is Locale {
-  return value === "en" || value === "pt-BR";
+  return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 }
 
 export function resolveLocale(saved: Locale | null, browserLanguages: readonly string[]): Locale {
@@ -20,14 +20,4 @@ export function resolveLocale(saved: Locale | null, browserLanguages: readonly s
     }
   }
   return "en";
-}
-
-export function browserLanguages(): readonly string[] {
-  if (typeof navigator === "undefined") {
-    return [];
-  }
-  if (navigator.languages && navigator.languages.length > 0) {
-    return navigator.languages;
-  }
-  return navigator.language ? [navigator.language] : [];
 }

@@ -7,11 +7,12 @@ import {
   useMemo,
   useState,
 } from "react";
+import type { MessageKey, PluralBase } from "../../i18n/en";
+import { formatNumber, formatTime } from "../../i18n/format";
+import { type Locale, resolveLocale } from "../../i18n/locale";
+import { type TranslationValues, translate, translatePlural } from "../../i18n/translate";
 import { loadSettings, saveSettings } from "../../storage/settings";
-import type { MessageKey, PluralBase } from "./en";
-import { formatNumber, formatTime } from "./format";
-import { browserLanguages, type Locale, resolveLocale } from "./locale";
-import { type TranslationValues, translate, translatePlural } from "./translate";
+import { browserLanguages } from "./browser-languages";
 
 interface LocaleContextValue {
   readonly locale: Locale;

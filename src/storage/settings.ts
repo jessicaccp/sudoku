@@ -1,4 +1,4 @@
-import { isLocale, type Locale } from "../ui/i18n/locale";
+import { isLocale, type Locale } from "../i18n/locale";
 
 export const SETTINGS_KEY = "sudoku.settings.v1";
 
