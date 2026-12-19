@@ -1,4 +1,5 @@
 import { isLocale, type Locale } from "../i18n/locale";
+import { resolveStorage } from "./local-storage";
 
 export const SETTINGS_KEY = "sudoku.settings.v1";
 
@@ -58,14 +59,6 @@ export function parseSettings(raw: string | null): Settings {
     autoCleanNotes: booleanOr(record.autoCleanNotes, DEFAULT_SETTINGS.autoCleanNotes),
     pauseOnBlur: booleanOr(record.pauseOnBlur, DEFAULT_SETTINGS.pauseOnBlur),
   };
-}
-
-function resolveStorage(storage?: Storage): Storage | null {
-  try {
-    return storage ?? globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
 }
 
 export function loadSettings(storage?: Storage): Settings {
