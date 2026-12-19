@@ -2,7 +2,7 @@ import { CELL_COUNT, findConflicts, isValidSolution, PEERS } from "../domain/boa
 import type { CellValue, Digit, Puzzle } from "../domain/types";
 import type { CellSnapshot, GameAction, GameState } from "./types";
 
-const MAX_HISTORY = 200;
+export const MAX_HISTORY = 200;
 const NOTE_MASK = 0x3fe;
 
 function snapshot(state: GameState): CellSnapshot {

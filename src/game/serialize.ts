@@ -1,7 +1,7 @@
 import { CELL_COUNT, isValidSolution } from "../domain/board";
 import { DIFFICULTIES } from "../domain/generator";
 import type { CellValue, Difficulty } from "../domain/types";
-import { createGame, NOTE_MASK } from "./reducer";
+import { createGame, MAX_HISTORY, NOTE_MASK } from "./reducer";
 import type { CellSnapshot, GameState, GameStatus } from "./types";
 
 const SAVE_VERSION = 1;
@@ -52,12 +52,33 @@ function isNotesArray(value: unknown): value is number[] {
   );
 }
 
-function parseSnapshot(raw: unknown): CellSnapshot | null {
+function isValidBoardState(
+  values: readonly number[],
+  notes: readonly number[],
+  givens: readonly CellValue[],
+): boolean {
+  for (let index = 0; index < CELL_COUNT; index++) {
+    const given = givens[index] ?? 0;
+    const value = values[index] ?? 0;
+    if (given !== 0 && value !== given) {
+      return false;
+    }
+    if (value !== 0 && (notes[index] ?? 0) !== 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function parseSnapshot(raw: unknown, givens: readonly CellValue[]): CellSnapshot | null {
   if (typeof raw !== "object" || raw === null) {
     return null;
   }
   const entry = raw as Record<string, unknown>;
   if (!isCellArray(entry.values) || !isNotesArray(entry.notes)) {
+    return null;
+  }
+  if (!isValidBoardState(entry.values, entry.notes, givens)) {
     return null;
   }
   if (
@@ -74,13 +95,13 @@ function parseSnapshot(raw: unknown): CellSnapshot | null {
   };
 }
 
-function parseHistory(raw: unknown): CellSnapshot[] | null {
-  if (!Array.isArray(raw)) {
+function parseHistory(raw: unknown, givens: readonly CellValue[]): CellSnapshot[] | null {
+  if (!Array.isArray(raw) || raw.length > MAX_HISTORY) {
     return null;
   }
   const snapshots: CellSnapshot[] = [];
   for (const item of raw) {
-    const snapshot = parseSnapshot(item);
+    const snapshot = parseSnapshot(item, givens);
     if (!snapshot) {
       return null;
     }
@@ -152,15 +173,14 @@ export function deserializeGame(raw: string | null): GameState | null {
     if (given !== 0 && given !== solution[index]) {
       return null;
     }
-    const value = values[index] ?? 0;
-    if (given !== 0 && value !== given) {
-      return null;
-    }
   }
   if (!isNotesArray(saved.notes)) {
     return null;
   }
   const notes = saved.notes;
+  if (!isValidBoardState(values, notes, givens)) {
+    return null;
+  }
   if (
     saved.selected !== null &&
     (typeof saved.selected !== "number" ||
@@ -179,7 +199,8 @@ export function deserializeGame(raw: string | null): GameState | null {
   if (
     typeof saved.elapsedMs !== "number" ||
     !Number.isFinite(saved.elapsedMs) ||
-    saved.elapsedMs < 0
+    saved.elapsedMs < 0 ||
+    saved.elapsedMs > Number.MAX_SAFE_INTEGER
   ) {
     return null;
   }
@@ -190,8 +211,8 @@ export function deserializeGame(raw: string | null): GameState | null {
   ) {
     return null;
   }
-  const history = parseHistory(saved.history);
-  const future = parseHistory(saved.future);
+  const history = parseHistory(saved.history, givens);
+  const future = parseHistory(saved.future, givens);
   if (!history || !future) {
     return null;
   }

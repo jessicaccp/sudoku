@@ -28,19 +28,27 @@ describe("createRandom", () => {
 });
 
 describe("randomInt", () => {
-  it("stays within bounds", () => {
+  it("stays within bounds, including the full 32-bit range", () => {
     const random = createRandom("bounds");
     for (let i = 0; i < 1000; i++) {
       const value = randomInt(random, 9);
       expect(value).toBeGreaterThanOrEqual(0);
       expect(value).toBeLessThan(9);
     }
+    for (let i = 0; i < 100; i++) {
+      const value = randomInt(random, 0x1_0000_0000);
+      expect(Number.isInteger(value)).toBe(true);
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThanOrEqual(0xffff_ffff);
+    }
   });
 
-  it("rejects non-positive bounds", () => {
+  it("rejects invalid bounds", () => {
     const random = createRandom("bounds");
     expect(() => randomInt(random, 0)).toThrow(RangeError);
     expect(() => randomInt(random, -1)).toThrow(RangeError);
+    expect(() => randomInt(random, 2.5)).toThrow(RangeError);
+    expect(() => randomInt(random, 0x1_0000_0001)).toThrow(RangeError);
   });
 });
 

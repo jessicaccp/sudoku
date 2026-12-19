@@ -4,6 +4,17 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadSettings, SETTINGS_KEY, saveSettings } from "../../storage/settings";
 import { LocaleProvider, useLocale } from "./context";
 
+function descriptionMeta(): HTMLMetaElement {
+  const existing = document.querySelector('meta[name="description"]');
+  if (existing instanceof HTMLMetaElement) {
+    return existing;
+  }
+  const meta = document.createElement("meta");
+  meta.setAttribute("name", "description");
+  document.head.append(meta);
+  return meta;
+}
+
 function Probe() {
   const { locale, t, tPlural, formatTime, setLocale, announce } = useLocale();
   return (
@@ -38,6 +49,7 @@ beforeEach(() => {
   localStorage.clear();
   document.documentElement.lang = "en";
   document.title = "Sudoku";
+  descriptionMeta().setAttribute("content", "");
 });
 
 afterEach(() => {
@@ -53,6 +65,9 @@ describe("LocaleProvider", () => {
     expect(screen.getByTestId("time")).toHaveTextContent("01:05");
     expect(document.documentElement.lang).toBe("en");
     expect(document.title).toBe("Sudoku");
+    expect(descriptionMeta().getAttribute("content")).toBe(
+      "Unlimited Sudoku puzzles with a minimalist interface.",
+    );
     unmount();
   });
 
@@ -65,6 +80,9 @@ describe("LocaleProvider", () => {
     expect(screen.getByTestId("plural")).toHaveTextContent("2 erros");
     expect(document.documentElement.lang).toBe("pt-BR");
     expect(document.title).toBe("Sudoku");
+    expect(descriptionMeta().getAttribute("content")).toBe(
+      "Puzzles de Sudoku ilimitados com uma interface minimalista.",
+    );
     expect(screen.getByRole("status")).toHaveTextContent("Idioma alterado para Português.");
     expect(loadSettings().language).toBe("pt-BR");
     expect(localStorage.getItem(SETTINGS_KEY)).toContain('"language":"pt-BR"');

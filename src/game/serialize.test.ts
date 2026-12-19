@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CELL_COUNT } from "../domain/board";
 import { generate } from "../domain/generator";
 import type { Digit } from "../domain/types";
-import { createGame, gameReducer } from "./reducer";
+import { createGame, gameReducer, MAX_HISTORY } from "./reducer";
 import { deserializeGame, serializeGame } from "./serialize";
 
 const puzzle = generate("serialize-fixture", "medium");
@@ -108,5 +108,38 @@ describe("serializeGame / deserializeGame", () => {
     const badFuture = clone();
     badFuture.future = "nope";
     expect(deserializeGame(JSON.stringify(badFuture))).toBeNull();
+    const hugeElapsed = clone();
+    hugeElapsed.elapsedMs = Number.MAX_SAFE_INTEGER + 1;
+    expect(deserializeGame(JSON.stringify(hugeElapsed))).toBeNull();
+  });
+
+  it("rejects oversized or inconsistent history snapshots", () => {
+    const valid = JSON.parse(serializeGame(playingState())) as Record<string, unknown>;
+    const clone = () => JSON.parse(JSON.stringify(valid)) as Record<string, unknown>;
+    const snapshot = {
+      values: (valid.values as number[]).slice(),
+      notes: new Array(CELL_COUNT).fill(0),
+      mistakes: 0,
+    };
+
+    const tooLong = clone();
+    tooLong.history = new Array(MAX_HISTORY + 1).fill(snapshot);
+    expect(deserializeGame(JSON.stringify(tooLong))).toBeNull();
+
+    const tamperedGiven = clone();
+    const givenCell = (valid.givens as number[]).findIndex((given) => given !== 0);
+    const tamperedValues = snapshot.values.slice();
+    tamperedValues[givenCell] = 0;
+    tamperedGiven.history = [{ ...snapshot, values: tamperedValues }];
+    expect(deserializeGame(JSON.stringify(tamperedGiven))).toBeNull();
+
+    const filledWithNotes = clone();
+    const freeCell = (valid.givens as number[]).indexOf(0);
+    const withNotes = snapshot.values.slice();
+    withNotes[freeCell] = 1;
+    const tamperedNotes = snapshot.notes.slice();
+    tamperedNotes[freeCell] = 1;
+    filledWithNotes.history = [{ ...snapshot, values: withNotes, notes: tamperedNotes }];
+    expect(deserializeGame(JSON.stringify(filledWithNotes))).toBeNull();
   });
 });

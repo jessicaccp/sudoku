@@ -34,6 +34,9 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = translate(locale, "app.title");
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", translate(locale, "app.description"));
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {

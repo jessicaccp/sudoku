@@ -7,19 +7,19 @@
   --surface-muted: oklch(0.955 0.004 90);
   --text: oklch(0.22 0.01 250);
   --text-muted: oklch(0.44 0.01 250);
-  --border: oklch(0.86 0.005 250);
-  --border-strong: oklch(0.52 0.01 250);
+  --border: oklch(0.62 0.005 250);
+  --border-strong: oklch(0.45 0.005 250);
   --accent: oklch(0.5 0.14 255);
   --accent-contrast: oklch(1 0 0);
   --accent-soft: oklch(0.94 0.03 255);
   --selected: oklch(0.9 0.05 255);
   --peer: oklch(0.95 0.02 255);
   --same: oklch(0.88 0.06 255);
-  --conflict: oklch(0.55 0.19 25);
+  --conflict: oklch(0.52 0.19 25);
   --conflict-soft: oklch(0.94 0.04 25);
   --given: oklch(0.22 0.01 250);
   --user: oklch(0.45 0.14 255);
-  --focus: oklch(0.5 0.18 255);
+  --focus: oklch(0.48 0.18 255);
 }
 
 :root[data-theme="dark"] {
@@ -29,8 +29,8 @@
   --surface-muted: oklch(0.25 0.008 255);
   --text: oklch(0.94 0.005 250);
   --text-muted: oklch(0.72 0.01 250);
-  --border: oklch(0.32 0.01 255);
-  --border-strong: oklch(0.64 0.01 255);
+  --border: oklch(0.54 0.01 255);
+  --border-strong: oklch(0.68 0.01 255);
   --accent: oklch(0.72 0.12 250);
   --accent-contrast: oklch(0.16 0.005 255);
   --accent-soft: oklch(0.28 0.04 250);
@@ -81,6 +81,39 @@
 
   :focus-visible {
     outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: oklch(0.45 0.005 250);
+    --border-strong: oklch(0.3 0.005 250);
+    --text-muted: oklch(0.3 0.01 250);
+  }
+
+  :root[data-theme="dark"] {
+    --border: oklch(0.7 0.01 255);
+    --border-strong: oklch(0.86 0.01 250);
+    --text-muted: oklch(0.86 0.01 250);
+  }
+}
+
+/* Unlayered rules outrank Tailwind's layered utilities, so reduced motion holds here. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    scroll-behavior: auto;
+    transition-duration: 0.01ms;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
     outline-offset: 2px;
   }
 }

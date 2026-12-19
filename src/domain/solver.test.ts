@@ -58,6 +58,12 @@ describe("countSolutions", () => {
   it("returns zero for grids of the wrong length", () => {
     expect(countSolutions(new Array(80).fill(0) as Grid)).toBe(0);
   });
+
+  it("rejects invalid solution limits", () => {
+    expect(() => countSolutions(emptyGrid(), 0)).toThrow(RangeError);
+    expect(() => countSolutions(emptyGrid(), -1)).toThrow(RangeError);
+    expect(() => countSolutions(emptyGrid(), 1.5)).toThrow(RangeError);
+  });
 });
 
 describe("solveGrid", () => {

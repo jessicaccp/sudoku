@@ -48,8 +48,8 @@ export function createRandom(seed: string): () => number {
 }
 
 export function randomInt(random: () => number, maxExclusive: number): number {
-  if (maxExclusive <= 0) {
-    throw new RangeError("maxExclusive must be positive");
+  if (!Number.isInteger(maxExclusive) || maxExclusive <= 0 || maxExclusive > 0x1_0000_0000) {
+    throw new RangeError("maxExclusive must be an integer between 1 and 2^32");
   }
   const limit = Math.floor(0x1_0000_0000 / maxExclusive) * maxExclusive;
   let value = random();

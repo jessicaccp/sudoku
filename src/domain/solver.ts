@@ -57,6 +57,9 @@ function candidateMask(masks: Masks, index: number): number {
 }
 
 export function countSolutions(grid: Grid, limit = 2): number {
+  if (!Number.isInteger(limit) || limit < 1) {
+    throw new RangeError("limit must be a positive integer");
+  }
   if (grid.length !== CELL_COUNT) {
     return 0;
   }
