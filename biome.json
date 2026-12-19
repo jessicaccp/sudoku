@@ -30,6 +30,218 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["src/domain/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-dom",
+                      "react-dom/*",
+                      "**/game/**",
+                      "**/i18n/**",
+                      "**/storage/**",
+                      "**/worker/**",
+                      "**/ui/**"
+                    ],
+                    "message": "Domain code must stay pure and independent from other layers."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "document": "Domain code must not touch the DOM.",
+                  "window": "Domain code must not touch browser APIs.",
+                  "navigator": "Browser APIs belong to the UI layer.",
+                  "localStorage": "Persistence belongs to the storage layer.",
+                  "sessionStorage": "Persistence belongs to the storage layer."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/i18n/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-dom",
+                      "react-dom/*",
+                      "**/domain/**",
+                      "**/game/**",
+                      "**/storage/**",
+                      "**/worker/**",
+                      "**/ui/**"
+                    ],
+                    "message": "Localization code must stay pure and framework independent."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "document": "Localization code must not touch the DOM.",
+                  "window": "Localization code must not touch browser APIs.",
+                  "navigator": "Browser APIs belong to the UI layer.",
+                  "localStorage": "Persistence belongs to the storage layer.",
+                  "sessionStorage": "Persistence belongs to the storage layer."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/game/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-dom",
+                      "react-dom/*",
+                      "**/i18n/**",
+                      "**/storage/**",
+                      "**/worker/**",
+                      "**/ui/**"
+                    ],
+                    "message": "Game code must stay pure and independent from UI and infrastructure."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "document": "Game code must not touch the DOM.",
+                  "window": "Game code must not touch browser APIs.",
+                  "navigator": "Browser APIs belong to the UI layer.",
+                  "localStorage": "Persistence belongs to the storage layer.",
+                  "sessionStorage": "Persistence belongs to the storage layer."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/storage/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["react", "react-dom", "react-dom/*", "**/worker/**", "**/ui/**"],
+                    "message": "Storage adapters must not depend on UI code."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "document": "Storage adapters must not touch the DOM.",
+                  "window": "Storage adapters must not touch window-owned APIs.",
+                  "navigator": "Browser detection belongs to the UI layer.",
+                  "sessionStorage": "Session persistence is not part of this layer."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/worker/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-dom",
+                      "react-dom/*",
+                      "**/i18n/**",
+                      "**/storage/**",
+                      "**/ui/**"
+                    ],
+                    "message": "Workers only orchestrate domain generation and stay UI free."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "document": "Workers do not touch the DOM.",
+                  "window": "Workers do not use the window object.",
+                  "navigator": "Browser detection belongs to the UI layer.",
+                  "localStorage": "Persistence belongs to the storage layer.",
+                  "sessionStorage": "Persistence belongs to the storage layer."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/ui/**", "!src/ui/**/*.test.ts", "!src/ui/**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "localStorage": "Use the storage layer instead of touching localStorage directly.",
+                  "sessionStorage": "Use the storage layer instead of touching sessionStorage directly."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "css": {
     "parser": {
       "tailwindDirectives": true
