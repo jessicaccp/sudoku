@@ -331,6 +331,11 @@ describe("gameReducer: timer and pause", () => {
     expect(gameReducer(state, { type: "tick", deltaMs: 500 })).toBe(state);
     state = gameReducer(state, { type: "togglePause" });
     expect(state.status).toBe("playing");
+    state = gameReducer(state, { type: "pause" });
+    expect(state.status).toBe("paused");
+    state = gameReducer(state, { type: "pause" });
+    expect(state.status).toBe("paused");
+    state = gameReducer(state, { type: "togglePause" });
     state = gameReducer(state, { type: "tick", deltaMs: 300 });
     expect(state.elapsedMs).toBe(1500);
   });
@@ -346,6 +351,9 @@ describe("gameReducer: timer and pause", () => {
     });
     expect(paused).toBe(state);
     expect(gameReducer(state, { type: "erase" })).toBe(state);
+    expect(gameReducer(state, { type: "setNotesMode", enabled: true })).toBe(state);
+    expect(gameReducer(state, { type: "undo" })).toBe(state);
+    expect(gameReducer(state, { type: "redo" })).toBe(state);
   });
 
   it("starts a fresh game through newGame", () => {

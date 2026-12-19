@@ -67,6 +67,12 @@ describe("serializeGame / deserializeGame", () => {
     const badSeed = clone();
     badSeed.seed = 42;
     expect(deserializeGame(JSON.stringify(badSeed))).toBeNull();
+    const invalidSeedText = clone();
+    invalidSeedText.seed = "UPPER";
+    expect(deserializeGame(JSON.stringify(invalidSeedText))).toBeNull();
+    const oversizedSeed = clone();
+    oversizedSeed.seed = "a".repeat(40);
+    expect(deserializeGame(JSON.stringify(oversizedSeed))).toBeNull();
     const badDifficulty = clone();
     badDifficulty.difficulty = "impossible";
     expect(deserializeGame(JSON.stringify(badDifficulty))).toBeNull();

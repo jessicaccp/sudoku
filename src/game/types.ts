@@ -38,6 +38,7 @@ export type GameAction =
   | { type: "undo" }
   | { type: "redo" }
   | { type: "tick"; deltaMs: number }
+  | { type: "pause" }
   | { type: "togglePause" }
   | {
       type: "newGame";

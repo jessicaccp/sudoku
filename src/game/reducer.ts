@@ -119,6 +119,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, selected: action.index };
     }
     case "setNotesMode":
+      if (state.status !== "playing") {
+        return state;
+      }
       return { ...state, notesMode: action.enabled };
     case "inputDigit":
       return inputDigit(state, action.digit, action.autoCleanNotes);
@@ -126,7 +129,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return erase(state);
     case "undo": {
       const entry = state.history[state.history.length - 1];
-      if (!entry || state.status === "won") {
+      if (!entry || state.status !== "playing") {
         return state;
       }
       return {
@@ -140,7 +143,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case "redo": {
       const entry = state.future[0];
-      if (!entry || state.status === "won") {
+      if (!entry || state.status !== "playing") {
         return state;
       }
       return {
@@ -157,6 +160,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return state;
       }
       return { ...state, elapsedMs: state.elapsedMs + action.deltaMs };
+    }
+    case "pause": {
+      if (state.status !== "playing") {
+        return state;
+      }
+      return { ...state, status: "paused" };
     }
     case "togglePause": {
       if (state.status === "won") {

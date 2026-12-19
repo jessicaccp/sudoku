@@ -6,6 +6,7 @@ import {
   isGrid,
   isValidSolution,
 } from "../domain/board";
+import { isValidSeed } from "../domain/seed";
 import { type CellValue, type Difficulty, isDifficulty } from "../domain/types";
 import { createGame, MAX_HISTORY } from "./reducer";
 import { type CellSnapshot, type GameState, type GameStatus, isGameStatus } from "./types";
@@ -156,7 +157,7 @@ export function deserializeGame(raw: string | null): GameState | null {
   }
   const seed = saved.seed;
   const difficulty = saved.difficulty;
-  if (typeof seed !== "string" || !isDifficulty(difficulty)) {
+  if (!isValidSeed(seed) || !isDifficulty(difficulty)) {
     return null;
   }
   const solution = saved.solution;
