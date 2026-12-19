@@ -8,18 +8,14 @@ without adding runtime weight or breaking the constraints in `docs/specs/0001-mv
 
 ## Scope and constraints
 
-The application is a static, offline-capable Sudoku PWA deployed to GitHub Pages. It has no
-backend, no accounts, no analytics and no runtime network requests. Its stack is React 19,
-Vite, strict TypeScript, Tailwind CSS v4, Vitest and Playwright.
+This evaluation uses the constraints owned by `docs/specs/0001-mvp.md` (Goal, Assumptions, Stack,
+Architecture, Security and privacy) and does not restate them. Adoption follows the dependency
+policy in `docs/PRINCIPLES.md`.
 
-See `docs/PRINCIPLES.md` for the dependency policy, adoption checklist and review gate that
-apply to this research.
-
-The current spec includes a line that says "No router, no state library, no icon library beyond
-inline SVG." That line exists to keep the bundle small and the architecture explicit. Adopting
-an icon package such as `lucide-react` would require updating that line, even though Lucide
-renders inline SVG components and makes no network requests. State should remain in the pure
-reducer, persistence should remain behind `src/storage`, and text should remain in `src/i18n`.
+One spec rule directly affects this note: "No router, no state library, no icon library beyond
+inline SVG." It exists to keep the bundle small and the architecture explicit. Lucide renders
+inline SVG and makes no network requests, but adopting it still requires updating that spec
+line.
 
 ## How the numbers were collected
 
@@ -37,15 +33,15 @@ score. All dates, versions and download numbers below are a snapshot and will ch
 
 ## Recommendations at a glance
 
-| Area                      | Recommendation                                                        | Reason                                                                                                              | Caveat                                                                                               |
-| ------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Icons                     | Adopt `lucide-react` for the next icon change                         | Inline SVG components, tree-shakable, typed props, React 19 support, active releases, ISC license                   | Not installed yet; update the spec line about icon libraries; keep accessible labels on the buttons  |
-| Class composition         | Adopt `cn`                                                            | Conditional class joining plus Tailwind conflict resolution in one zero-dependency package with Tailwind v4 support | Young package (first release September 2026); `clsx` + `tailwind-merge` is the conservative fallback |
-| Headless components       | No install now; choose `@base-ui/react` if a complex widget is needed | Unstyled, WAI-ARIA focused, React 17+, MIT, active, supported by shadcn/ui                                          | Native `<dialog>` and native inputs already cover the settings dialog                                |
-| Generic hooks             | Adopt `usehooks-ts` selectively                                       | TypeScript-first hook collection, tree-shakable, React 19 support, active repository                                | Latest npm release is February 2025; package metadata lists `lodash.debounce` as a dependency        |
-| Keyboard shortcuts        | Consider `react-hotkeys-hook` in step 6                               | Small React hook with modifier and chord handling, active, zero dependencies                                        | Keep grid roving focus and cell key handling in our own components                                   |
-| Animation                 | Do not add `motion` now                                               | The spec allows only 120 to 200 ms state feedback, which CSS already handles                                        | Revisit only if complex layout or gesture animation is introduced                                    |
-| State, forms, i18n, dates | Keep current code                                                     | The reducer, typed dictionaries, `Intl` and small parsers are already the right size                                | Revisit if the scope grows beyond two locales and one form                                           |
+| Area                      | Recommendation                                                        | Reason                                                                                                              | Caveat                                                                                                                       |
+| ------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Icons                     | Adopt `lucide-react` for the next icon change                         | Inline SVG components, tree-shakable, typed props, React 19 support, active releases, ISC license                   | Not installed yet; spec update required                                                                                      |
+| Class composition         | Adopt `cn`                                                            | Conditional class joining plus Tailwind conflict resolution in one zero-dependency package with Tailwind v4 support | Young package (first release September 2026); `clsx` + `tailwind-merge` is the conservative fallback                         |
+| Headless components       | No install now; choose `@base-ui/react` if a complex widget is needed | Unstyled, WAI-ARIA focused, React 17+, MIT, active, supported by shadcn/ui                                          | Native `<dialog>` and native inputs already cover the settings dialog                                                        |
+| Generic hooks             | Adopt `usehooks-ts` selectively                                       | TypeScript-first hook collection, tree-shakable, React 19 support, active repository                                | Latest npm release is February 2025; package metadata lists `lodash.debounce` as a dependency                                |
+| Keyboard shortcuts        | Consider `react-hotkeys-hook` in step 6                               | Small React hook with modifier and chord handling, active, zero dependencies                                        | Keep grid roving focus and cell key handling in our own components; `tinykeys` or a local handler is the minimal alternative |
+| Animation                 | Do not add `motion` now                                               | The spec allows only 120 to 200 ms state feedback, which CSS already handles                                        | Revisit only if complex layout or gesture animation is introduced                                                            |
+| State, forms, i18n, dates | Keep current code                                                     | The reducer, typed dictionaries, `Intl` and small parsers are already the right size                                | Revisit if the scope grows beyond two locales and one form                                                                   |
 
 ## Headless component libraries
 
@@ -248,11 +244,8 @@ a single hand-written keydown handler.
 - `tinykeys`: MIT, zero dependencies, described by npm as a tiny (~1 KB) modern keybinding
   library. It is framework-agnostic, so a React integration needs a small effect wrapper.
   Repository: `https://github.com/jamiebuilds/tinykeys`.
-- Recommendation: if global shortcuts are wired in step 6, `react-hotkeys-hook` is the more
-  natural React choice and avoids duplicated modifier parsing. If the team prefers fewer
-  dependencies and a smaller API, a local keydown handler or `tinykeys` is sufficient for this
-  shortcut set. Whichever path is chosen, add component tests for modifier handling, form-field
-  targets and paused state behavior.
+- Integration check: whichever global shortcut path is chosen in step 6, component tests cover
+  modifier handling, form-field targets and paused state behavior.
 
 ## Class composition and variants
 
@@ -278,8 +271,6 @@ other components. A merge helper removes ambiguity when caller classes override 
   documented at `https://cva.style/docs`. It is useful once a component has multiple visual
   variants. The current UI has only a few buttons and panels, so adding CVA now would be
   speculative. Revisit if button or dialog variants multiply.
-- Recommendation: introduce a single `cn` helper in `src/ui` using either the `cn` package or
-  `clsx` plus `tailwind-merge`. Do not import class helpers from lower layers.
 
 ## Libraries not recommended for this MVP
 
@@ -307,21 +298,20 @@ other components. A merge helper removes ambiguity when caller classes override 
 
 ## Integration notes for this repo
 
-1. Keep new libraries in `src/ui` only. Domain, game, i18n and storage must remain free of React
-   and third-party UI imports. Biome layer overrides already enforce this boundary.
-2. When the next UI change touches the button icons, adopt `lucide-react` and replace the
+Adoption checks, evidence requirements and layer rules live in
+`docs/PRINCIPLES.md#dependency-policy` and `docs/specs/0001-mvp.md#architecture`. The notes below
+are specific to the recommended packages.
+
+1. When the next UI change touches the button icons, adopt `lucide-react` and replace the
    hand-written paths in `src/ui/icons.tsx` with direct icon imports while keeping the button
-   accessible names and `aria-hidden` behavior. Update the spec line before installing.
-3. Add one class composition helper in `src/ui` and use it in existing components when a class
+   accessible names and `aria-hidden` behavior.
+2. Add one class composition helper in `src/ui` and use it in existing components when a class
    merge case actually appears. Do not refactor every file just to introduce it.
-4. Leave the settings dialog on native `<dialog>` and native inputs. If a later feature needs a
+3. Leave the settings dialog on native `<dialog>` and native inputs. If a later feature needs a
    complex overlay or menu, adopt Base UI as the single headless foundation rather than mixing
    several primitive libraries.
-5. Consider `usehooks-ts` and `react-hotkeys-hook` only when the corresponding interaction code
+4. Consider `usehooks-ts` and `react-hotkeys-hook` only when the corresponding interaction code
    is written in step 6 or step 7. Avoid installing them in advance.
-6. Before committing any new runtime dependency, check the production build size, run
-   `pnpm verify` and `pnpm test:e2e`, confirm licenses are compatible (MIT, ISC or Apache-2.0),
-   and run `pnpm audit`. Update `docs/specs/0001-mvp.md` if a dependency changes a stated rule.
 
 ## Sources
 

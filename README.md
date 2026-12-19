@@ -13,27 +13,24 @@ pnpm dev
 
 ## Checks
 
-`pnpm verify` runs the format check, typecheck, unit tests and production build.
+- `pnpm format`: format files and apply safe lint fixes with Biome.
+- `pnpm verify`: Biome check, typecheck, unit tests and production build.
+- `pnpm test:e2e`: Playwright tests against the production build.
+- `pnpm audit`: dependency security audit.
 
-```sh
-pnpm verify
-pnpm test:e2e
-pnpm audit
-```
+Script definitions live in `package.json`; `pnpm audit` is built into pnpm.
 
 ## Security and privacy
 
-- No backend, accounts, analytics or third-party requests. Game state and settings stay in `localStorage`.
-- Production builds include a strict Content-Security-Policy meta tag and `referrer` policy, with no inline scripts or inline styles.
-- Saves, settings and URL parameters are validated before use; invalid input is ignored.
-- GitHub Pages cannot set custom response headers, so framing protection (`frame-ancestors`) and MIME-sniffing headers are a hosting limitation, not a claim of the meta policy.
+Product constraints, Content-Security-Policy, trust boundaries and hosting limitations are
+specified in `docs/specs/0001-mvp.md#security-and-privacy`.
 
-## Design and plan
+## Documentation
 
-- `docs/specs/0001-mvp.md`: scope, architecture, engineering standards, accessibility, security and
-  steps.
-- `docs/PRINCIPLES.md`: working principles, dependency policy and the mandatory review protocol.
-- `docs/DESIGN.md`: visual design decisions and board states.
-- `docs/research/react-libraries.md`: evaluated React libraries, package metrics and integration
-  notes.
-- `AGENTS.md`: project working agreement and review gate.
+- `docs/PRINCIPLES.md`: entry point, document ownership map, dependency policy, verification and
+  review protocol.
+- `docs/specs/0001-mvp.md`: product scope, architecture, engineering standards, UI and
+  accessibility requirements, delivery steps.
+- `docs/DESIGN.md`: visual implementation choices and board states.
+- `docs/research/react-libraries.md`: library evaluation and recommendations.
+- `AGENTS.md`: entry index for coding sessions.

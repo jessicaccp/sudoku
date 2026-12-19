@@ -1,7 +1,9 @@
 # Visual design
 
-Sudoku is an operate-mode interface: precision and restraint over expression. Decisions below are
-implemented in `src/ui/styles.css` and the components in `src/ui/`.
+Sudoku is an operate-mode interface: precision and restraint over expression. UI and
+accessibility requirements live in `docs/specs/0001-mvp.md#ui` and
+`docs/specs/0001-mvp.md#accessibility`; this document owns the exact implementation choices
+below, implemented in `src/ui/styles.css` and the components in `src/ui/`.
 
 ## Layout
 
@@ -12,14 +14,15 @@ implemented in `src/ui/styles.css` and the components in `src/ui/`.
 - The digit pad sits below the board, in five columns on narrow screens (two rows) and nine columns
   from the `sm` breakpoint. The action row is a 4-column grid; its icon and label stack on narrow
   screens and sit side by side from the `sm` breakpoint.
-- Every control has a minimum 44px target height and width.
+- Control sizing follows the target minimum in `docs/specs/0001-mvp.md#accessibility`.
 
 ## Color and type
 
 - OKLCH CSS custom properties in `:root` and `:root[data-theme="dark"]` define surfaces, text,
-  borders, accent, focus and cell-state colors. `@theme inline` maps them to Tailwind utilities.
-- Neutral surfaces, one blue accent. Light and dark palettes keep text at 4.5:1 or better and
-  focus rings visible against both the cell and the page.
+  borders, accent, focus and cell-state colors. `@theme inline` maps them to Tailwind utilities,
+  and `color-scheme` is set so form controls, scrollbars and dialogs match.
+- Neutral surfaces, one blue accent. Palettes meet the contrast targets in
+  `docs/specs/0001-mvp.md#accessibility`.
 - System sans-serif stack with `font-variant-numeric: tabular-nums`, so the timer and digits do not
   shift while changing.
 - `prefers-contrast: more` strengthens border and muted-text tokens.
@@ -27,7 +30,7 @@ implemented in `src/ui/styles.css` and the components in `src/ui/`.
 ## Board states
 
 Given digits use the body text color at 650 weight; user digits use the accent-tinted `--user`
-color at 500 weight. Every state combines color with a second cue:
+color at 500 weight. State cues:
 
 | State         | Cue                                                                     |
 | ------------- | ----------------------------------------------------------------------- |
@@ -46,7 +49,7 @@ High-contrast mode forces visible cell borders and replaces the selection ring w
 
 ## Motion and focus
 
-- Only background-color feedback transitions, at 140ms ease. `prefers-reduced-motion: reduce`
-  collapses all animation and transition durations.
-- Focus uses a 2px focus token outline with 2px offset; cells draw the outline inside their bounds
-  so it is not clipped by the board.
+- Transition implementation: background-color feedback at 140ms ease; under
+  `prefers-reduced-motion: reduce` animation and transition durations become zero.
+- Focus implementation: 2px focus token outline with 2px offset; cells draw the outline inside
+  their bounds so it is not clipped by the board.
