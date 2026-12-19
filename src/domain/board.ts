@@ -9,35 +9,47 @@ export function rowOf(index: number): number {
   return Math.floor(index / SIZE);
 }
 
-export function colOf(index: number): number {
+export function columnOf(index: number): number {
   return index % SIZE;
 }
 
 export function boxOf(index: number): number {
-  return Math.floor(rowOf(index) / BOX_SIZE) * BOX_SIZE + Math.floor(colOf(index) / BOX_SIZE);
+  return Math.floor(rowOf(index) / BOX_SIZE) * BOX_SIZE + Math.floor(columnOf(index) / BOX_SIZE);
 }
 
-export function indexOf(row: number, col: number): number {
-  return row * SIZE + col;
+export function indexOf(row: number, column: number): number {
+  return row * SIZE + column;
+}
+
+export function countBits(mask: number): number {
+  let count = 0;
+  let value = mask;
+  while (value !== 0) {
+    value &= value - 1;
+    count++;
+  }
+  return count;
 }
 
 export const ROWS: readonly (readonly number[])[] = Array.from({ length: SIZE }, (_, row) =>
-  Array.from({ length: SIZE }, (_, col) => indexOf(row, col)),
+  Array.from({ length: SIZE }, (_, column) => indexOf(row, column)),
 );
 
-export const COLS: readonly (readonly number[])[] = Array.from({ length: SIZE }, (_, col) =>
-  Array.from({ length: SIZE }, (_, row) => indexOf(row, col)),
+export const COLUMNS: readonly (readonly number[])[] = Array.from({ length: SIZE }, (_, column) =>
+  Array.from({ length: SIZE }, (_, row) => indexOf(row, column)),
 );
 
 export const BOXES: readonly (readonly number[])[] = Array.from({ length: SIZE }, (_, box) => {
   const startRow = Math.floor(box / BOX_SIZE) * BOX_SIZE;
-  const startCol = (box % BOX_SIZE) * BOX_SIZE;
+  const startColumn = (box % BOX_SIZE) * BOX_SIZE;
   return Array.from({ length: SIZE }, (_, offset) =>
-    indexOf(startRow + Math.floor(offset / BOX_SIZE), startCol + (offset % BOX_SIZE)),
+    indexOf(startRow + Math.floor(offset / BOX_SIZE), startColumn + (offset % BOX_SIZE)),
   );
 });
 
-export const UNITS: readonly (readonly number[])[] = [...ROWS, ...COLS, ...BOXES];
+export const LINES: readonly (readonly number[])[] = [...ROWS, ...COLUMNS];
+
+export const UNITS: readonly (readonly number[])[] = [...LINES, ...BOXES];
 
 export const PEERS: readonly (readonly number[])[] = Array.from(
   { length: CELL_COUNT },

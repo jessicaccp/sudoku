@@ -1,9 +1,8 @@
-import { CELL_COUNT, findConflicts, isValidSolution, PEERS } from "../domain/board";
+import { CELL_COUNT, DIGIT_MASK, findConflicts, isValidSolution, PEERS } from "../domain/board";
 import type { CellValue, Digit, Puzzle } from "../domain/types";
 import type { CellSnapshot, GameAction, GameState } from "./types";
 
 export const MAX_HISTORY = 200;
-const NOTE_MASK = 0x3fe;
 
 function snapshot(state: GameState): CellSnapshot {
   return { values: state.values, notes: state.notes, mistakes: state.mistakes };
@@ -71,7 +70,7 @@ function inputDigit(state: GameState, digit: Digit, autoCleanNotes: boolean): Ga
     if ((state.values[index] ?? 0) !== 0) {
       return state;
     }
-    const current = (state.notes[index] ?? 0) & NOTE_MASK;
+    const current = (state.notes[index] ?? 0) & DIGIT_MASK;
     const nextMask = current ^ bit;
     const notes = state.notes.map((mask, cell) => (cell === index ? nextMask : mask));
     return pushHistory(state, { notes });
@@ -177,5 +176,3 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 export function conflictsOf(state: GameState): Set<number> {
   return findConflicts(state.values);
 }
-
-export { NOTE_MASK };

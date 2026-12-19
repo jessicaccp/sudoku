@@ -3,21 +3,23 @@ import {
   BOXES,
   boxOf,
   CELL_COUNT,
-  colOf,
+  COLUMNS,
+  columnOf,
   findConflicts,
   indexOf,
   isValidSolution,
   PEERS,
   ROWS,
   rowOf,
+  SIZE,
 } from "./board";
 import type { Grid } from "./types";
 
 function patternGrid(): Grid {
   const values: number[] = [];
-  for (let row = 0; row < 9; row++) {
-    for (let col = 0; col < 9; col++) {
-      values.push(((row * 3 + Math.floor(row / 3) + col) % 9) + 1);
+  for (let row = 0; row < SIZE; row++) {
+    for (let column = 0; column < SIZE; column++) {
+      values.push(((row * 3 + Math.floor(row / 3) + column) % 9) + 1);
     }
   }
   return values as Grid;
@@ -26,7 +28,7 @@ function patternGrid(): Grid {
 describe("coordinates", () => {
   it("maps rows, columns, boxes and indexes consistently", () => {
     expect(rowOf(indexOf(4, 7))).toBe(4);
-    expect(colOf(indexOf(4, 7))).toBe(7);
+    expect(columnOf(indexOf(4, 7))).toBe(7);
     expect(boxOf(indexOf(0, 0))).toBe(0);
     expect(boxOf(indexOf(8, 8))).toBe(8);
     expect(boxOf(indexOf(4, 4))).toBe(4);
@@ -35,8 +37,9 @@ describe("coordinates", () => {
 
   it("builds units and peers with the expected shape", () => {
     expect(ROWS).toHaveLength(9);
+    expect(COLUMNS).toHaveLength(9);
     expect(BOXES).toHaveLength(9);
-    for (const unit of [...ROWS, ...BOXES]) {
+    for (const unit of [...ROWS, ...COLUMNS, ...BOXES]) {
       expect(unit).toHaveLength(9);
     }
     expect(PEERS).toHaveLength(CELL_COUNT);

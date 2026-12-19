@@ -1,4 +1,4 @@
-import { boxOf, CELL_COUNT, colOf, DIGIT_MASK, rowOf } from "./board";
+import { boxOf, CELL_COUNT, columnOf, countBits, DIGIT_MASK, rowOf, SIZE } from "./board";
 import { createRandom, randomInt, shuffle } from "./random";
 import { rate, TECHNIQUE_LEVEL } from "./rater";
 import { countSolutions } from "./solver";
@@ -15,34 +15,24 @@ const TARGET_GIVENS: Record<Difficulty, number> = {
 
 const MAX_ATTEMPTS = 1000;
 
-function popcount(mask: number): number {
-  let count = 0;
-  let value = mask;
-  while (value !== 0) {
-    value &= value - 1;
-    count++;
-  }
-  return count;
-}
-
 function generateSolution(random: () => number): number[] {
   const grid = new Array<number>(CELL_COUNT).fill(0);
-  const rows = new Int32Array(9);
-  const cols = new Int32Array(9);
-  const boxes = new Int32Array(9);
+  const rows = new Int32Array(SIZE);
+  const columns = new Int32Array(SIZE);
+  const boxes = new Int32Array(SIZE);
 
   const fill = (): boolean => {
     let bestIndex = -1;
     let bestCandidates = 0;
-    let bestCount = 10;
+    let bestCount = SIZE + 1;
     for (let index = 0; index < CELL_COUNT; index++) {
       if (grid[index] !== 0) {
         continue;
       }
       const mask =
         DIGIT_MASK &
-        ~((rows[rowOf(index)] ?? 0) | (cols[colOf(index)] ?? 0) | (boxes[boxOf(index)] ?? 0));
-      const count = popcount(mask);
+        ~((rows[rowOf(index)] ?? 0) | (columns[columnOf(index)] ?? 0) | (boxes[boxOf(index)] ?? 0));
+      const count = countBits(mask);
       if (count === 0) {
         return false;
       }
@@ -60,26 +50,26 @@ function generateSolution(random: () => number): number[] {
     }
 
     const digits: number[] = [];
-    for (let digit = 1; digit <= 9; digit++) {
+    for (let digit = 1; digit <= SIZE; digit++) {
       if ((bestCandidates & (1 << digit)) !== 0) {
         digits.push(digit);
       }
     }
     const row = rowOf(bestIndex);
-    const col = colOf(bestIndex);
+    const column = columnOf(bestIndex);
     const box = boxOf(bestIndex);
     for (const digit of shuffle(digits, random)) {
       const bit = 1 << digit;
       grid[bestIndex] = digit;
       rows[row] = (rows[row] ?? 0) | bit;
-      cols[col] = (cols[col] ?? 0) | bit;
+      columns[column] = (columns[column] ?? 0) | bit;
       boxes[box] = (boxes[box] ?? 0) | bit;
       if (fill()) {
         return true;
       }
       grid[bestIndex] = 0;
       rows[row] = (rows[row] ?? 0) & ~bit;
-      cols[col] = (cols[col] ?? 0) & ~bit;
+      columns[column] = (columns[column] ?? 0) & ~bit;
       boxes[box] = (boxes[box] ?? 0) & ~bit;
     }
     return false;

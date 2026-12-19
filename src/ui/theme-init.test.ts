@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import script from "../../public/theme-init.js?raw";
+import { SETTINGS_KEY } from "../storage/settings";
+import { THEME_COLORS } from "./theme";
 
 const originalMatchMedia = window.matchMedia;
 const originalLanguages = Object.getOwnPropertyDescriptor(window.navigator, "languages");
@@ -21,7 +23,7 @@ function setSystemDark(matches: boolean): void {
 function themeColor(): HTMLMetaElement {
   const meta = document.createElement("meta");
   meta.setAttribute("name", "theme-color");
-  meta.setAttribute("content", "#fcfcf9");
+  meta.setAttribute("content", THEME_COLORS.light);
   document.head.append(meta);
   return meta;
 }
@@ -63,28 +65,25 @@ describe("pre-paint theme initialization", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(document.documentElement.lang).toBe("en");
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(
-      "#fcfcf9",
+      THEME_COLORS.light,
     );
   });
 
   it("uses saved settings and the system color scheme before first paint", () => {
     setSystemDark(true);
-    localStorage.setItem(
-      "sudoku.settings.v1",
-      JSON.stringify({ language: "pt-BR", theme: "system" }),
-    );
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ language: "pt-BR", theme: "system" }));
     setLanguages(["en-US"]);
     runThemeInit();
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(document.documentElement.lang).toBe("pt-BR");
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(
-      "#101214",
+      THEME_COLORS.dark,
     );
   });
 
   it("lets an explicit theme win over the system preference", () => {
     setSystemDark(true);
-    localStorage.setItem("sudoku.settings.v1", JSON.stringify({ theme: "light" }));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ theme: "light" }));
     runThemeInit();
     expect(document.documentElement.dataset.theme).toBe("light");
   });
@@ -108,7 +107,7 @@ describe("pre-paint theme initialization", () => {
   it("ignores malformed or unreadable stored settings", () => {
     setSystemDark(true);
     setLanguages(["pt-BR"]);
-    localStorage.setItem("sudoku.settings.v1", "{");
+    localStorage.setItem(SETTINGS_KEY, "{");
     runThemeInit();
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(document.documentElement.lang).toBe("pt-BR");

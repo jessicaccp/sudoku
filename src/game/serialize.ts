@@ -1,7 +1,7 @@
-import { CELL_COUNT, isValidSolution } from "../domain/board";
+import { CELL_COUNT, DIGIT_MASK, isValidSolution } from "../domain/board";
 import { DIFFICULTIES } from "../domain/generator";
 import type { CellValue, Difficulty } from "../domain/types";
-import { createGame, MAX_HISTORY, NOTE_MASK } from "./reducer";
+import { createGame, MAX_HISTORY } from "./reducer";
 import type { CellSnapshot, GameState, GameStatus } from "./types";
 
 const SAVE_VERSION = 1;
@@ -47,7 +47,7 @@ function isNotesArray(value: unknown): value is number[] {
         typeof mask === "number" &&
         Number.isInteger(mask) &&
         mask >= 0 &&
-        (mask & ~NOTE_MASK) === 0,
+        (mask & ~DIGIT_MASK) === 0,
     )
   );
 }
