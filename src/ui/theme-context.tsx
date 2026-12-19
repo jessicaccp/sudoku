@@ -7,7 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { loadSettings, saveSettings, type ThemePreference } from "../storage/settings";
+import { loadSettings, type ThemePreference, updateSettings } from "../storage/settings";
 import { applyTheme, getSystemPrefersDark, type ResolvedTheme, resolveTheme } from "./theme";
 
 interface ThemeContextValue {
@@ -44,7 +44,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setPreference = useCallback((next: ThemePreference) => {
     setPreferenceState(next);
-    saveSettings({ ...loadSettings(), theme: next });
+    updateSettings({ theme: next });
   }, []);
 
   const value = useMemo<ThemeContextValue>(

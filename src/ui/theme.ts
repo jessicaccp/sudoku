@@ -1,4 +1,5 @@
 import type { ThemePreference } from "../storage/settings";
+import { setMetaContent } from "./document-meta";
 
 export type ResolvedTheme = "light" | "dark";
 
@@ -22,13 +23,6 @@ export function getSystemPrefersDark(): boolean {
 }
 
 export function applyTheme(resolved: ResolvedTheme, doc: Document = document): void {
-  const root = doc.documentElement;
-  root.dataset.theme = resolved;
-  let meta = doc.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (!meta) {
-    meta = doc.createElement("meta");
-    meta.setAttribute("name", "theme-color");
-    doc.head.append(meta);
-  }
-  meta.setAttribute("content", THEME_COLORS[resolved]);
+  doc.documentElement.dataset.theme = resolved;
+  setMetaContent("theme-color", THEME_COLORS[resolved], doc);
 }

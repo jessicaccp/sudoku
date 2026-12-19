@@ -2,7 +2,9 @@ import { isLocale, type Locale } from "../i18n/locale";
 
 export const SETTINGS_KEY = "sudoku.settings.v1";
 
-export type ThemePreference = "system" | "light" | "dark";
+export const THEME_PREFERENCES = ["system", "light", "dark"] as const;
+
+export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
 export interface Settings {
   language: Locale | null;
@@ -23,25 +25,29 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 function isThemePreference(value: unknown): value is ThemePreference {
-  return value === "system" || value === "light" || value === "dark";
+  return typeof value === "string" && THEME_PREFERENCES.some((entry) => entry === value);
 }
 
 function booleanOr(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback;
 }
 
+function defaultSettings(): Settings {
+  return { ...DEFAULT_SETTINGS };
+}
+
 export function parseSettings(raw: string | null): Settings {
   if (!raw) {
-    return { ...DEFAULT_SETTINGS };
+    return defaultSettings();
   }
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return { ...DEFAULT_SETTINGS };
+    return defaultSettings();
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    return { ...DEFAULT_SETTINGS };
+    return defaultSettings();
   }
   const record = parsed as Record<string, unknown>;
   return {
@@ -65,12 +71,12 @@ function resolveStorage(storage?: Storage): Storage | null {
 export function loadSettings(storage?: Storage): Settings {
   const store = resolveStorage(storage);
   if (!store) {
-    return { ...DEFAULT_SETTINGS };
+    return defaultSettings();
   }
   try {
     return parseSettings(store.getItem(SETTINGS_KEY));
   } catch {
-    return { ...DEFAULT_SETTINGS };
+    return defaultSettings();
   }
 }
 
@@ -84,4 +90,10 @@ export function saveSettings(settings: Settings, storage?: Storage): void {
   } catch {
     // Storage can be unavailable or full; settings stay in memory for the session.
   }
+}
+
+export function updateSettings(changes: Partial<Settings>, storage?: Storage): Settings {
+  const next = { ...loadSettings(storage), ...changes };
+  saveSettings(next, storage);
+  return next;
 }

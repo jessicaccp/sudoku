@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import script from "../../public/theme-init.js?raw";
-import { SETTINGS_KEY } from "../storage/settings";
-import { THEME_COLORS } from "./theme";
+import { LOCALES } from "../i18n/locale";
+import { SETTINGS_KEY, THEME_PREFERENCES } from "../storage/settings";
+import { resolveTheme, THEME_COLORS } from "./theme";
 
 const originalMatchMedia = window.matchMedia;
 const originalLanguages = Object.getOwnPropertyDescriptor(window.navigator, "languages");
@@ -120,6 +121,17 @@ describe("pre-paint theme initialization", () => {
     runThemeInit();
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(document.documentElement.lang).toBe("pt-BR");
+  });
+
+  it("mirrors every supported locale and theme preference", () => {
+    for (const locale of LOCALES) {
+      for (const theme of THEME_PREFERENCES) {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({ language: locale, theme }));
+        runThemeInit();
+        expect(document.documentElement.lang).toBe(locale);
+        expect(document.documentElement.dataset.theme).toBe(resolveTheme(theme, false));
+      }
+    }
   });
 
   it("stays usable when matchMedia is unavailable", () => {

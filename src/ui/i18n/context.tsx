@@ -11,7 +11,8 @@ import type { MessageKey, PluralBase } from "../../i18n/en";
 import { formatNumber, formatTime } from "../../i18n/format";
 import { type Locale, resolveLocale } from "../../i18n/locale";
 import { type TranslationValues, translate, translatePlural } from "../../i18n/translate";
-import { loadSettings, saveSettings } from "../../storage/settings";
+import { loadSettings, updateSettings } from "../../storage/settings";
+import { setMetaContent } from "../document-meta";
 import { browserLanguages } from "./browser-languages";
 
 interface LocaleContextValue {
@@ -26,6 +27,11 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
+const LANGUAGE_NAME_KEYS: Record<Locale, MessageKey> = {
+  en: "language.en",
+  "pt-BR": "language.ptBR",
+};
+
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(() =>
     resolveLocale(loadSettings().language, browserLanguages()),
@@ -35,15 +41,13 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = translate(locale, "app.title");
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute("content", translate(locale, "app.description"));
+    setMetaContent("description", translate(locale, "app.description"));
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
-    saveSettings({ ...loadSettings(), language: next });
-    const languageName = translate(next, next === "en" ? "language.en" : "language.ptBR");
+    updateSettings({ language: next });
+    const languageName = translate(next, LANGUAGE_NAME_KEYS[next]);
     setAnnouncement(translate(next, "language.changed", { language: languageName }));
   }, []);
 

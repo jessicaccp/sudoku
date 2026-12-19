@@ -5,6 +5,7 @@ import {
   parseSettings,
   SETTINGS_KEY,
   saveSettings,
+  updateSettings,
 } from "./settings";
 
 function fakeStorage(initial: string | null = null): Storage {
@@ -76,6 +77,14 @@ describe("loadSettings / saveSettings", () => {
     saveSettings(settings, storage);
     expect(storage.setItem).toHaveBeenCalledWith(SETTINGS_KEY, JSON.stringify(settings));
     expect(loadSettings(storage)).toEqual(settings);
+  });
+
+  it("updates one field while preserving the others", () => {
+    const storage = fakeStorage();
+    saveSettings({ ...DEFAULT_SETTINGS, language: "pt-BR", theme: "light" }, storage);
+    const updated = updateSettings({ theme: "dark" }, storage);
+    expect(updated).toEqual({ ...DEFAULT_SETTINGS, language: "pt-BR", theme: "dark" });
+    expect(loadSettings(storage)).toEqual(updated);
   });
 
   it("returns defaults when storage fails", () => {
