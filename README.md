@@ -22,15 +22,12 @@ Script definitions live in `package.json`; `pnpm audit` is built into pnpm.
 
 ## Security and privacy
 
-Product constraints, Content-Security-Policy, trust boundaries and hosting limitations are
-specified in `docs/specs/0001-mvp.md#security-and-privacy`.
+Product constraints, Content-Security-Policy, trust boundaries and hosting limitations are specified in `docs/specs/0001-mvp.md#security-and-privacy`.
 
 ## Documentation
 
-- `docs/PRINCIPLES.md`: entry point, document ownership map, dependency policy, verification and
-  review protocol.
-- `docs/specs/0001-mvp.md`: product scope, architecture, engineering standards, UI and
-  accessibility requirements, delivery steps.
+- `docs/PRINCIPLES.md`: entry point, document ownership map, dependency policy, verification and review protocol.
+- `docs/specs/0001-mvp.md`: product scope, architecture, engineering standards, UI and accessibility requirements, delivery steps.
 - `docs/DESIGN.md`: visual implementation choices and board states.
 - `docs/research/react-libraries.md`: library evaluation and recommendations.
 - `AGENTS.md`: entry index for coding sessions.
