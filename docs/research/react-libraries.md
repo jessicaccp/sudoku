@@ -63,6 +63,18 @@ Step 7 (lifecycle and settings) evaluated the areas above before writing code an
 
 Production build from `pnpm build` after step 7: main JavaScript 260.06 kB raw and 80.58 kB gzip, worker chunk 7.34 kB raw and 2.95 kB gzip (new), CSS 19.48 kB raw and 4.95 kB gzip (18.94 kB and 4.83 kB at step 6), HTML 1.07 kB raw and 0.48 kB gzip unchanged. `pnpm audit` reports no known vulnerabilities.
 
+Step 8 (accessibility) evaluated the areas above before writing code and added no runtime dependency:
+
+| Area                                           | Decision                               | Reason                                                                                                                                                                     |
+| ---------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Icons, class composition and headless UI       | Defer `lucide-react`, `cn` and Base UI | The step adds no icon or widget; native `<dialog>`, native inputs and existing SVG controls cover the audit and keyboard run-through.                                      |
+| Generic hooks                                  | Defer `usehooks-ts`                    | The conflict announcement debounce is a small local hook in `src/ui/use-conflict-announcement.ts`; no generic debounce helper is needed elsewhere.                         |
+| Keyboard shortcuts                             | Keep `react-hotkeys-hook`              | The keyboard run-through exercises the existing bindings; no shortcut behavior changed.                                                                                    |
+| Accessibility testing                          | Keep `@axe-core/playwright`            | Already a dev dependency from the scaffold; no production bundle impact. The accessibility suite scans the board and both dialogs in four theme and language combinations. |
+| Animation, state, forms, i18n and date helpers | Keep current code                      | Forced-colors outlines, reduced motion and the polite live region reuse existing CSS, `LocaleProvider` and `Intl`.                                                         |
+
+Production build from `pnpm build` after step 8: main JavaScript 260.75 kB raw and 80.79 kB gzip (260.06 kB and 80.58 kB at step 7), worker chunk 7.34 kB raw and 2.95 kB gzip unchanged, CSS 19.65 kB raw and 4.99 kB gzip (19.48 kB and 4.95 kB at step 7), HTML 1.07 kB raw and 0.48 kB gzip unchanged. `pnpm audit` reports no known vulnerabilities.
+
 ## Headless component libraries
 
 These libraries supply behavior and accessibility without visual styles. They are the right layer to evaluate first because the app already owns its Tailwind tokens and visual design.

@@ -35,7 +35,7 @@ Given digits use the body text color at 650 weight; user digits use the accent-t
 
 The 3x3 boxes use 2px strong borders; inner cell borders are 1px. Overlays sit centered over the board frame with a raised surface. A paused game shows a paused overlay and marks the board `inert`. While a new puzzle generates, the board is inert and `aria-busy`, with a polite status overlay. A failed generation shows an alert overlay with a Try again action. A solved game shows a win panel with time, mistakes and Play again; the result is announced assertively and focus moves to Play again.
 
-High-contrast mode forces visible cell borders and replaces the selection ring with a system `Highlight` outline.
+A conflict is announced through the polite live region after a 300ms debounce and cleared when it is resolved. High-contrast mode forces visible cell borders, keeps peer and same-digit outlines, and replaces the selection ring with a system `Highlight` outline.
 
 ## Motion and focus
 
