@@ -332,6 +332,20 @@
 }
 
 @media (forced-colors: active) {
+  .cell-peer {
+    outline: 1px dotted CanvasText;
+    outline-offset: -3px;
+  }
+
+  .cell-same {
+    outline: 1px dashed Highlight;
+    outline-offset: -5px;
+  }
+
+  .cell-peer.cell-same {
+    outline: 2px dashed Highlight;
+  }
+
   :focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
