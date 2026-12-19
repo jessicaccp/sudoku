@@ -32,3 +32,8 @@ pnpm audit
 
 - `docs/specs/0001-mvp.md`: scope, architecture, engineering standards, accessibility, security and
   steps.
+- `docs/PRINCIPLES.md`: working principles, dependency policy and the mandatory review protocol.
+- `docs/DESIGN.md`: visual design decisions and board states.
+- `docs/research/react-libraries.md`: evaluated React libraries, package metrics and integration
+  notes.
+- `AGENTS.md`: project working agreement and review gate.
