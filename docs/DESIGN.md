@@ -10,7 +10,8 @@ Sudoku is an operate-mode interface: precision and restraint over expression. UI
 - The shell floor is 320×400 CSS px (`20rem` by `25rem`) and the board floor is 220px (`13.75rem`). The full game fits without scrolling from 320×480 and at 640×400 (200% zoom of 1280×800); below those sizes the page scrolls instead of clipping controls or crushing the board.
 - The digit pad sits below the board, in five columns on narrow screens (two rows) and nine columns from the `sm` breakpoint. The action row is a 4-column grid; its icon and label stack on narrow screens and sit side by side from the `sm` breakpoint.
 - Control sizing follows the target minimum in `docs/specs/0001-mvp.md#accessibility`. Buttons and cells set `touch-action: manipulation` to avoid tap delay.
-- Dialogs use native `<dialog>` with a raised surface, strong border, `1.25rem` padding, `0.5rem` radius, `0 1rem 2.5rem rgb(0 0 0 / 0.25)` shadow, `55%` black backdrop, width `min(32rem, calc(100vw - 2rem))`, max height `calc(100dvh - 2rem)` and internal scrolling. The shortcuts dialog focuses the dialog container so long content opens at the top and returns focus to the previously focused control when closed.
+- Dialogs use native `<dialog>` with a raised surface, strong border, `1.25rem` padding, `0.5rem` radius, `0 1rem 2.5rem rgb(0 0 0 / 0.25)` shadow, `55%` black backdrop, width `min(32rem, calc(100vw - 2rem))`, max height `calc(100dvh - 2rem)` and internal scrolling. The shortcuts and settings dialogs focus the dialog container so content opens at the top and return focus to the previously focused control when closed.
+- The settings dialog stacks a new-game difficulty select with its start button, language and theme radio groups, four board option checkboxes and the close action. Native inputs and the select keep a 44px minimum height and wrap on narrow widths.
 
 ## Color and type
 
@@ -32,7 +33,7 @@ Given digits use the body text color at 650 weight; user digits use the accent-t
 | Given vs user | Different color and font weight                                         |
 | Notes         | 3x3 grid of small muted digits inside the empty cell                    |
 
-The 3x3 boxes use 2px strong borders; inner cell borders are 1px. A paused game shows a centered surface overlay and marks the board `inert`.
+The 3x3 boxes use 2px strong borders; inner cell borders are 1px. Overlays sit centered over the board frame with a raised surface. A paused game shows a paused overlay and marks the board `inert`. While a new puzzle generates, the board is inert and `aria-busy`, with a polite status overlay. A failed generation shows an alert overlay with a Try again action. A solved game shows a win panel with time, mistakes and Play again; the result is announced assertively and focus moves to Play again.
 
 High-contrast mode forces visible cell borders and replaces the selection ring with a system `Highlight` outline.
 

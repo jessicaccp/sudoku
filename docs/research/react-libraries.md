@@ -50,6 +50,19 @@ Global shortcuts live in `src/ui/use-game-shortcuts.ts`: `useHotkeys` runs with 
 
 Dependency evidence for `react-hotkeys-hook` 5.4.0: MIT license with the package `LICENSE`, zero runtime dependencies, React and React DOM peer `>=16.8.0`, TypeScript declarations at `packages/react-hotkeys-hook/dist/index.d.ts`, ESM (`type` is `module`) with `sideEffects: false`, and an import confined to `src/ui/use-game-shortcuts.ts`. The distributed `index.js` contains no `fetch`, `XMLHttpRequest`, `WebSocket`, `new Function` or `eval` use, so it needs no network, telemetry or inline script and works under the strict CSP. `pnpm audit` reports no known vulnerabilities. Production build from `pnpm build`: JavaScript 252.04 kB raw and 79.16 kB gzip (241.14 kB and 75.77 kB at the previous commit), CSS 18.94 kB raw and 4.83 kB gzip (18.17 kB and 4.63 kB at the previous commit), HTML 1.07 kB raw and 0.48 kB gzip unchanged; the delta includes the shortcuts dialog, board navigation styles and hook code, not the library alone.
 
+Step 7 (lifecycle and settings) evaluated the areas above before writing code and added no runtime dependency:
+
+| Area                                           | Decision                  | Reason                                                                                                                                              |
+| ---------------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Icons                                          | Defer `lucide-react`      | The step adds no new icon; the menu, pause and play controls reuse the hand-written SVGs in `src/ui/icons.tsx`.                                     |
+| Class composition                              | Defer `cn`                | New components use static classes and conditional class arrays in `Board.tsx`; no call site needs Tailwind conflict resolution.                     |
+| Headless components                            | Defer Base UI             | Native `<dialog>`, select, radio and checkbox controls cover the settings flow with focus handling covered by tests.                                |
+| Generic hooks                                  | Defer `usehooks-ts`       | Timer, persistence and worker lifecycle hooks are app-specific and small; a generic collection would not replace them.                              |
+| Keyboard shortcuts                             | Keep `react-hotkeys-hook` | Step 7 only adds the settings-open and generation scoping to the existing shortcut hook; no new shortcut library API is needed.                     |
+| Animation, state, forms, i18n and date helpers | Keep current code         | Overlays and dialogs use CSS already covered by `prefers-reduced-motion`; the reducer, typed dictionaries, `Intl` and local parsers cover the step. |
+
+Production build from `pnpm build` after step 7: main JavaScript 260.06 kB raw and 80.58 kB gzip, worker chunk 7.34 kB raw and 2.95 kB gzip (new), CSS 19.48 kB raw and 4.95 kB gzip (18.94 kB and 4.83 kB at step 6), HTML 1.07 kB raw and 0.48 kB gzip unchanged. `pnpm audit` reports no known vulnerabilities.
+
 ## Headless component libraries
 
 These libraries supply behavior and accessibility without visual styles. They are the right layer to evaluate first because the app already owns its Tailwind tokens and visual design.
