@@ -1,6 +1,12 @@
 import type { CellValue, Difficulty, Digit } from "../domain/types";
 
-export type GameStatus = "playing" | "paused" | "won";
+export const GAME_STATUSES = ["playing", "paused", "won"] as const;
+
+export type GameStatus = (typeof GAME_STATUSES)[number];
+
+export function isGameStatus(value: unknown): value is GameStatus {
+  return typeof value === "string" && GAME_STATUSES.some((entry) => entry === value);
+}
 
 export interface CellSnapshot {
   readonly values: readonly CellValue[];

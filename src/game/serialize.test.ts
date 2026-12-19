@@ -88,7 +88,7 @@ describe("serializeGame / deserializeGame", () => {
     (badNotes.notes as number[])[0] = 1 << 12;
     expect(deserializeGame(JSON.stringify(badNotes))).toBeNull();
     const badSelected = clone();
-    badSelected.selected = 81;
+    badSelected.selected = CELL_COUNT;
     expect(deserializeGame(JSON.stringify(badSelected))).toBeNull();
     const badStatus = clone();
     badStatus.status = "finished";

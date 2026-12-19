@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findConflicts, PEERS } from "../domain/board";
+import { CELL_COUNT, digitBit, findConflicts, PEERS } from "../domain/board";
 import { generate } from "../domain/generator";
 import type { CellValue, Digit } from "../domain/types";
 import { conflictsOf, createGame, gameReducer } from "./reducer";
@@ -46,7 +46,7 @@ describe("createGame", () => {
     const state = start();
     expect(state.status).toBe("playing");
     expect(state.values).toEqual(state.givens);
-    expect(state.notes).toHaveLength(81);
+    expect(state.notes).toHaveLength(CELL_COUNT);
     expect(state.notes.every((mask) => mask === 0)).toBe(true);
     expect(state.elapsedMs).toBe(0);
     expect(state.mistakes).toBe(0);
@@ -122,7 +122,7 @@ describe("gameReducer: placement", () => {
 
   it("marks the game won when every cell matches the solution", () => {
     let state = start();
-    for (let index = 0; index < 81; index++) {
+    for (let index = 0; index < CELL_COUNT; index++) {
       if ((state.givens[index] ?? 0) !== 0) {
         continue;
       }
@@ -131,7 +131,7 @@ describe("gameReducer: placement", () => {
         digit: state.solution[index] as Digit,
         autoCleanNotes: true,
       });
-      if (index < 80) {
+      if (index < CELL_COUNT - 1) {
         expect(state.status).toBe("playing");
       }
     }
@@ -150,12 +150,12 @@ describe("gameReducer: notes", () => {
     state = gameReducer(state, { type: "setNotesMode", enabled: true });
     state = gameReducer(state, { type: "inputDigit", digit: 3, autoCleanNotes: true });
     const first = state.notes[index] ?? 0;
-    expect(first & (1 << 3)).toBeTruthy();
+    expect(first & digitBit(3)).toBeTruthy();
     expect(state.values[index]).toBe(0);
     state = gameReducer(state, { type: "inputDigit", digit: 3, autoCleanNotes: true });
-    expect((state.notes[index] ?? 0) & (1 << 3)).toBe(0);
+    expect((state.notes[index] ?? 0) & digitBit(3)).toBe(0);
     state = gameReducer(state, { type: "inputDigit", digit: 5, autoCleanNotes: true });
-    expect((state.notes[index] ?? 0) & (1 << 5)).toBeTruthy();
+    expect((state.notes[index] ?? 0) & digitBit(5)).toBeTruthy();
     const filled = gameReducer(state, { type: "setNotesMode", enabled: false });
     const withDigit = gameReducer(filled, {
       type: "inputDigit",
@@ -181,7 +181,7 @@ describe("gameReducer: notes", () => {
     state = gameReducer(state, { type: "setNotesMode", enabled: true });
     state = gameReducer(state, { type: "inputDigit", digit: 2, autoCleanNotes: true });
     state = gameReducer(state, { type: "inputDigit", digit: 4, autoCleanNotes: true });
-    expect(state.notes[index]).toBe((1 << 2) | (1 << 4));
+    expect(state.notes[index]).toBe(digitBit(2) | digitBit(4));
     state = gameReducer(gameReducer(state, { type: "setNotesMode", enabled: false }), {
       type: "inputDigit",
       digit: state.solution[index] as Digit,
@@ -202,13 +202,13 @@ describe("gameReducer: notes", () => {
       enabled: true,
     });
     state = gameReducer(state, { type: "inputDigit", digit: 4, autoCleanNotes: true });
-    expect((state.notes[peer] ?? 0) & (1 << 4)).toBeTruthy();
+    expect((state.notes[peer] ?? 0) & digitBit(4)).toBeTruthy();
     state = gameReducer(gameReducer(state, { type: "select", index: first }), {
       type: "setNotesMode",
       enabled: false,
     });
     state = gameReducer(state, { type: "inputDigit", digit: 4, autoCleanNotes: true });
-    expect((state.notes[peer] ?? 0) & (1 << 4)).toBe(0);
+    expect((state.notes[peer] ?? 0) & digitBit(4)).toBe(0);
   });
 
   it("keeps peer notes when auto-clean is disabled", () => {
@@ -234,7 +234,7 @@ describe("gameReducer: notes", () => {
       index: first,
     });
     state = gameReducer(state, { type: "inputDigit", digit: 4, autoCleanNotes: false });
-    expect((state.notes[peer] ?? 0) & (1 << 4)).toBeTruthy();
+    expect((state.notes[peer] ?? 0) & digitBit(4)).toBeTruthy();
   });
 });
 

@@ -1,14 +1,19 @@
-import { CELL_COUNT, DIGIT_MASK, isValidSolution } from "../domain/board";
-import { DIFFICULTIES } from "../domain/generator";
-import type { CellValue, Difficulty } from "../domain/types";
+import {
+  areGivensConsistent,
+  CELL_COUNT,
+  DIGIT_MASK,
+  isCellIndex,
+  isGrid,
+  isValidSolution,
+} from "../domain/board";
+import { type CellValue, type Difficulty, isDifficulty } from "../domain/types";
 import { createGame, MAX_HISTORY } from "./reducer";
-import type { CellSnapshot, GameState, GameStatus } from "./types";
+import { type CellSnapshot, type GameState, type GameStatus, isGameStatus } from "./types";
 
 const SAVE_VERSION = 1;
-const STATUSES: readonly GameStatus[] = ["playing", "paused", "won"];
 
 interface SavedSnapshot {
-  values: number[];
+  values: CellValue[];
   notes: number[];
   mistakes: number;
 }
@@ -17,9 +22,9 @@ interface SavedGame {
   v: number;
   seed: string;
   difficulty: Difficulty;
-  givens: number[];
-  solution: number[];
-  values: number[];
+  givens: CellValue[];
+  solution: CellValue[];
+  values: CellValue[];
   notes: number[];
   selected: number | null;
   notesMode: boolean;
@@ -28,14 +33,6 @@ interface SavedGame {
   mistakes: number;
   history: SavedSnapshot[];
   future: SavedSnapshot[];
-}
-
-function isDigit(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 9;
-}
-
-function isCellArray(value: unknown, length = CELL_COUNT): value is number[] {
-  return Array.isArray(value) && value.length === length && value.every(isDigit);
 }
 
 function isNotesArray(value: unknown): value is number[] {
@@ -53,7 +50,7 @@ function isNotesArray(value: unknown): value is number[] {
 }
 
 function isValidBoardState(
-  values: readonly number[],
+  values: readonly CellValue[],
   notes: readonly number[],
   givens: readonly CellValue[],
 ): boolean {
@@ -75,10 +72,12 @@ function parseSnapshot(raw: unknown, givens: readonly CellValue[]): CellSnapshot
     return null;
   }
   const entry = raw as Record<string, unknown>;
-  if (!isCellArray(entry.values) || !isNotesArray(entry.notes)) {
+  const values = entry.values;
+  const notes = entry.notes;
+  if (!isGrid(values) || !isNotesArray(notes)) {
     return null;
   }
-  if (!isValidBoardState(entry.values, entry.notes, givens)) {
+  if (!isValidBoardState(values, notes, givens)) {
     return null;
   }
   if (
@@ -89,8 +88,8 @@ function parseSnapshot(raw: unknown, givens: readonly CellValue[]): CellSnapshot
     return null;
   }
   return {
-    values: entry.values as CellValue[],
-    notes: entry.notes,
+    values,
+    notes,
     mistakes: entry.mistakes,
   };
 }
@@ -110,6 +109,14 @@ function parseHistory(raw: unknown, givens: readonly CellValue[]): CellSnapshot[
   return snapshots;
 }
 
+function serializeSnapshot(entry: CellSnapshot): SavedSnapshot {
+  return {
+    values: entry.values.slice(),
+    notes: entry.notes.slice(),
+    mistakes: entry.mistakes,
+  };
+}
+
 export function serializeGame(state: GameState): string {
   const saved: SavedGame = {
     v: SAVE_VERSION,
@@ -124,16 +131,8 @@ export function serializeGame(state: GameState): string {
     status: state.status,
     elapsedMs: state.elapsedMs,
     mistakes: state.mistakes,
-    history: state.history.map((entry) => ({
-      values: entry.values.slice(),
-      notes: entry.notes.slice(),
-      mistakes: entry.mistakes,
-    })),
-    future: state.future.map((entry) => ({
-      values: entry.values.slice(),
-      notes: entry.notes.slice(),
-      mistakes: entry.mistakes,
-    })),
+    history: state.history.map(serializeSnapshot),
+    future: state.future.map(serializeSnapshot),
   };
   return JSON.stringify(saved);
 }
@@ -155,60 +154,56 @@ export function deserializeGame(raw: string | null): GameState | null {
   if (saved.v !== SAVE_VERSION) {
     return null;
   }
-  if (typeof saved.seed !== "string" || !DIFFICULTIES.includes(saved.difficulty as Difficulty)) {
+  const seed = saved.seed;
+  const difficulty = saved.difficulty;
+  if (typeof seed !== "string" || !isDifficulty(difficulty)) {
     return null;
   }
-  const difficulty = saved.difficulty as Difficulty;
-  if (!isCellArray(saved.solution) || !isValidSolution(saved.solution as CellValue[])) {
+  const solution = saved.solution;
+  const givens = saved.givens;
+  const values = saved.values;
+  if (!isGrid(solution) || !isValidSolution(solution)) {
     return null;
   }
-  if (!isCellArray(saved.givens) || !isCellArray(saved.values)) {
+  if (!isGrid(givens) || !isGrid(values)) {
     return null;
   }
-  const givens = saved.givens as CellValue[];
-  const values = saved.values as CellValue[];
-  const solution = saved.solution as CellValue[];
-  for (let index = 0; index < CELL_COUNT; index++) {
-    const given = givens[index] ?? 0;
-    if (given !== 0 && given !== solution[index]) {
-      return null;
-    }
-  }
-  if (!isNotesArray(saved.notes)) {
+  if (!areGivensConsistent(givens, solution)) {
     return null;
   }
   const notes = saved.notes;
+  if (!isNotesArray(notes)) {
+    return null;
+  }
   if (!isValidBoardState(values, notes, givens)) {
     return null;
   }
+  let selected: number | null = null;
+  if (saved.selected !== null) {
+    if (!isCellIndex(saved.selected)) {
+      return null;
+    }
+    selected = saved.selected;
+  }
+  const notesMode = saved.notesMode;
+  if (typeof notesMode !== "boolean") {
+    return null;
+  }
+  const status = saved.status;
+  if (!isGameStatus(status)) {
+    return null;
+  }
+  const elapsedMs = saved.elapsedMs;
   if (
-    saved.selected !== null &&
-    (typeof saved.selected !== "number" ||
-      !Number.isInteger(saved.selected) ||
-      saved.selected < 0 ||
-      saved.selected >= CELL_COUNT)
+    typeof elapsedMs !== "number" ||
+    !Number.isFinite(elapsedMs) ||
+    elapsedMs < 0 ||
+    elapsedMs > Number.MAX_SAFE_INTEGER
   ) {
     return null;
   }
-  if (typeof saved.notesMode !== "boolean") {
-    return null;
-  }
-  if (!STATUSES.includes(saved.status as GameStatus)) {
-    return null;
-  }
-  if (
-    typeof saved.elapsedMs !== "number" ||
-    !Number.isFinite(saved.elapsedMs) ||
-    saved.elapsedMs < 0 ||
-    saved.elapsedMs > Number.MAX_SAFE_INTEGER
-  ) {
-    return null;
-  }
-  if (
-    typeof saved.mistakes !== "number" ||
-    !Number.isInteger(saved.mistakes) ||
-    saved.mistakes < 0
-  ) {
+  const mistakes = saved.mistakes;
+  if (typeof mistakes !== "number" || !Number.isInteger(mistakes) || mistakes < 0) {
     return null;
   }
   const history = parseHistory(saved.history, givens);
@@ -216,16 +211,16 @@ export function deserializeGame(raw: string | null): GameState | null {
   if (!history || !future) {
     return null;
   }
-  const base = createGame({ seed: saved.seed, difficulty, givens, solution });
+  const base = createGame({ seed, difficulty, givens, solution });
   return {
     ...base,
     values,
     notes,
-    selected: saved.selected as number | null,
-    notesMode: saved.notesMode,
-    status: saved.status as GameStatus,
-    elapsedMs: saved.elapsedMs,
-    mistakes: saved.mistakes,
+    selected,
+    notesMode,
+    status,
+    elapsedMs,
+    mistakes,
     history,
     future,
   };

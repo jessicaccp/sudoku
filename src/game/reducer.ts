@@ -1,4 +1,13 @@
-import { CELL_COUNT, DIGIT_MASK, findConflicts, isValidSolution, PEERS } from "../domain/board";
+import {
+  areGivensConsistent,
+  CELL_COUNT,
+  DIGIT_MASK,
+  digitBit,
+  findConflicts,
+  isCellIndex,
+  isValidSolution,
+  PEERS,
+} from "../domain/board";
 import type { CellValue, Digit, Puzzle } from "../domain/types";
 import type { CellSnapshot, GameAction, GameState } from "./types";
 
@@ -21,8 +30,12 @@ function isWon(values: readonly CellValue[], solution: readonly CellValue[]): bo
   return values.every((value, index) => value === solution[index]);
 }
 
+function replaceAt<T>(items: readonly T[], index: number, value: T): T[] {
+  return items.map((item, cell) => (cell === index ? value : item));
+}
+
 function cleanPeerNotes(notes: readonly number[], index: number, digit: Digit): readonly number[] {
-  const bit = 1 << digit;
+  const bit = digitBit(digit);
   const peers = new Set(PEERS[index] ?? []);
   return notes.map((mask, cell) => (cell === index ? 0 : peers.has(cell) ? mask & ~bit : mask));
 }
@@ -30,15 +43,8 @@ function cleanPeerNotes(notes: readonly number[], index: number, digit: Digit): 
 export function createGame(puzzle: Puzzle): GameState {
   const givens = puzzle.givens.slice();
   const solution = puzzle.solution.slice();
-  const solved = isValidSolution(solution);
-  if (givens.length !== CELL_COUNT || solution.length !== CELL_COUNT || !solved) {
+  if (!isValidSolution(solution) || !areGivensConsistent(givens, solution)) {
     throw new Error("Invalid puzzle");
-  }
-  for (let index = 0; index < CELL_COUNT; index++) {
-    const given = givens[index] ?? 0;
-    if (given !== 0 && given !== solution[index]) {
-      throw new Error("Invalid puzzle");
-    }
   }
   return {
     seed: puzzle.seed,
@@ -65,23 +71,23 @@ function inputDigit(state: GameState, digit: Digit, autoCleanNotes: boolean): Ga
   if ((state.givens[index] ?? 0) !== 0) {
     return state;
   }
-  const bit = 1 << digit;
+  const bit = digitBit(digit);
   if (state.notesMode) {
     if ((state.values[index] ?? 0) !== 0) {
       return state;
     }
     const current = (state.notes[index] ?? 0) & DIGIT_MASK;
     const nextMask = current ^ bit;
-    const notes = state.notes.map((mask, cell) => (cell === index ? nextMask : mask));
+    const notes = replaceAt(state.notes, index, nextMask);
     return pushHistory(state, { notes });
   }
   if (state.values[index] === digit) {
     return state;
   }
-  const values = state.values.map((value, cell) => (cell === index ? digit : value));
+  const values = replaceAt(state.values, index, digit);
   const notes = autoCleanNotes
     ? cleanPeerNotes(state.notes, index, digit)
-    : state.notes.map((mask, cell) => (cell === index ? 0 : mask));
+    : replaceAt(state.notes, index, 0);
   const mistakes = digit === state.solution[index] ? state.mistakes : state.mistakes + 1;
   const status = isWon(values, state.solution) ? "won" : state.status;
   return pushHistory(state, { values, notes, mistakes, status });
@@ -93,12 +99,10 @@ function erase(state: GameState): GameState {
     return state;
   }
   if ((state.values[index] ?? 0) !== 0) {
-    const values = state.values.map((value, cell) => (cell === index ? 0 : value));
-    return pushHistory(state, { values });
+    return pushHistory(state, { values: replaceAt(state.values, index, 0) });
   }
   if ((state.notes[index] ?? 0) !== 0) {
-    const notes = state.notes.map((mask, cell) => (cell === index ? 0 : mask));
-    return pushHistory(state, { notes });
+    return pushHistory(state, { notes: replaceAt(state.notes, index, 0) });
   }
   return state;
 }
@@ -109,7 +113,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (action.index === null) {
         return { ...state, selected: null };
       }
-      if (!Number.isInteger(action.index) || action.index < 0 || action.index >= CELL_COUNT) {
+      if (!isCellIndex(action.index)) {
         return state;
       }
       return { ...state, selected: action.index };
@@ -164,8 +168,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return createGame({
         seed: action.seed,
         difficulty: action.difficulty,
-        givens: action.givens as CellValue[],
-        solution: action.solution as CellValue[],
+        givens: action.givens,
+        solution: action.solution,
       });
     }
     default:
