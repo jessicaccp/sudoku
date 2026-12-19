@@ -8,6 +8,7 @@ interface ActionBarProps {
   readonly notesMode: boolean;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
+  readonly disabled?: boolean;
   readonly onUndo: () => void;
   readonly onRedo: () => void;
   readonly onErase: () => void;
@@ -18,6 +19,7 @@ export function ActionBar({
   notesMode,
   canUndo,
   canRedo,
+  disabled = false,
   onUndo,
   onRedo,
   onErase,
@@ -27,21 +29,30 @@ export function ActionBar({
 
   return (
     <div className="grid w-full grid-cols-4 gap-1.5">
-      <ControlButton className={ACTION_BUTTON_CLASSES} disabled={!canUndo} onClick={onUndo}>
+      <ControlButton
+        className={ACTION_BUTTON_CLASSES}
+        disabled={disabled || !canUndo}
+        onClick={onUndo}
+      >
         <UndoIcon />
         <span>{t("undo.action")}</span>
       </ControlButton>
-      <ControlButton className={ACTION_BUTTON_CLASSES} disabled={!canRedo} onClick={onRedo}>
+      <ControlButton
+        className={ACTION_BUTTON_CLASSES}
+        disabled={disabled || !canRedo}
+        onClick={onRedo}
+      >
         <RedoIcon />
         <span>{t("redo.action")}</span>
       </ControlButton>
-      <ControlButton className={ACTION_BUTTON_CLASSES} onClick={onErase}>
+      <ControlButton className={ACTION_BUTTON_CLASSES} disabled={disabled} onClick={onErase}>
         <EraseIcon />
         <span>{t("erase.action")}</span>
       </ControlButton>
       <ControlButton
         className={ACTION_BUTTON_CLASSES}
         aria-pressed={notesMode}
+        disabled={disabled}
         onClick={onToggleNotes}
       >
         <NotesIcon />

@@ -8,10 +8,21 @@ interface TopBarProps {
   readonly difficulty: Difficulty;
   readonly elapsedMs: number;
   readonly status: GameStatus;
+  readonly pauseDisabled?: boolean;
+  readonly menuDisabled?: boolean;
   readonly onTogglePause: () => void;
+  readonly onOpenMenu: () => void;
 }
 
-export function TopBar({ difficulty, elapsedMs, status, onTogglePause }: TopBarProps) {
+export function TopBar({
+  difficulty,
+  elapsedMs,
+  status,
+  pauseDisabled = false,
+  menuDisabled = false,
+  onTogglePause,
+  onOpenMenu,
+}: TopBarProps) {
   const { t, formatTime } = useLocale();
   const isPaused = status === "paused";
 
@@ -29,12 +40,17 @@ export function TopBar({ difficulty, elapsedMs, status, onTogglePause }: TopBarP
           </span>
           <ControlButton
             aria-label={t(isPaused ? "resume.action" : "pause.action")}
-            disabled={status === "won"}
+            disabled={status === "won" || pauseDisabled}
             onClick={onTogglePause}
           >
             {isPaused ? <PlayIcon /> : <PauseIcon />}
           </ControlButton>
-          <ControlButton aria-label={t("menu.action")} disabled>
+          <ControlButton
+            aria-label={t("menu.action")}
+            aria-haspopup="dialog"
+            disabled={menuDisabled}
+            onClick={onOpenMenu}
+          >
             <MenuIcon />
           </ControlButton>
         </div>

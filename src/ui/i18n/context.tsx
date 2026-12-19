@@ -27,7 +27,7 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-const LANGUAGE_NAME_KEYS: Record<Locale, MessageKey> = {
+export const LANGUAGE_NAME_KEYS: Record<Locale, MessageKey> = {
   en: "language.en",
   "pt-BR": "language.ptBR",
 };

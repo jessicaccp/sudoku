@@ -5,10 +5,11 @@ import { useLocale } from "./i18n/context";
 
 interface DigitPadProps {
   readonly notesMode: boolean;
+  readonly disabled?: boolean;
   readonly onDigit: (digit: Digit) => void;
 }
 
-export function DigitPad({ notesMode, onDigit }: DigitPadProps) {
+export function DigitPad({ notesMode, disabled = false, onDigit }: DigitPadProps) {
   const { t, formatNumber } = useLocale();
 
   return (
@@ -19,6 +20,7 @@ export function DigitPad({ notesMode, onDigit }: DigitPadProps) {
           <ControlButton
             key={digit}
             aria-label={t(notesMode ? "digit.action.note" : "digit.action.place", { digit })}
+            disabled={disabled}
             onClick={() => onDigit(digit)}
           >
             <span className="text-lg" aria-hidden="true">

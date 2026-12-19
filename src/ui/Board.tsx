@@ -1,6 +1,6 @@
 // biome-ignore-all lint/a11y/noRedundantRoles: flex/grid layout strips the implicit table roles, so rows and rowgroups stay explicit.
 // biome-ignore-all lint/a11y/noNoninteractiveElementToInteractiveRole: ARIA grid widgets are laid out on table elements.
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { columnOf, DIGITS, digitBit, indexOf, PEERS, ROWS, rowOf, SIZE } from "../domain/board";
 import { conflictsOf } from "../game/reducer";
 import type { GameState } from "../game/types";
@@ -11,6 +11,9 @@ interface BoardProps {
   readonly highlightPeers: boolean;
   readonly highlightSameDigit: boolean;
   readonly onSelect: (index: number) => void;
+  readonly overlay?: ReactNode;
+  readonly inert?: boolean;
+  readonly busy?: boolean;
 }
 
 function moveSelection(index: number, key: string): number | null {
@@ -35,7 +38,15 @@ function moveSelection(index: number, key: string): number | null {
   return indexOf(nextRow, nextColumn);
 }
 
-export function Board({ state, highlightPeers, highlightSameDigit, onSelect }: BoardProps) {
+export function Board({
+  state,
+  highlightPeers,
+  highlightSameDigit,
+  onSelect,
+  overlay,
+  inert = false,
+  busy = false,
+}: BoardProps) {
   const { t, formatNumber } = useLocale();
   const cellRefs = useRef<Array<HTMLTableCellElement | null>>([]);
   const conflicts = conflictsOf(state);
@@ -168,16 +179,21 @@ export function Board({ state, highlightPeers, highlightSameDigit, onSelect }: B
 
   return (
     <div className="sudoku-board-frame">
-      <table role="grid" aria-label={t("board.label")} className="sudoku-board" inert={isPaused}>
+      <table
+        role="grid"
+        aria-label={t("board.label")}
+        aria-busy={busy || undefined}
+        className="sudoku-board"
+        inert={isPaused || inert}
+      >
         <tbody role="rowgroup" className="sudoku-body">
           {rows}
         </tbody>
       </table>
-      {isPaused && (
-        <p className="absolute inset-0 m-0 flex items-center justify-center rounded-lg bg-surface/95 text-base font-medium">
-          {t("board.paused")}
-        </p>
-      )}
+      {overlay ??
+        (isPaused && (
+          <p className="board-overlay m-0 text-base font-medium">{t("board.paused")}</p>
+        ))}
     </div>
   );
 }
