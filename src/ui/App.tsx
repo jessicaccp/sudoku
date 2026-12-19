@@ -20,21 +20,23 @@ function GameScreen() {
   const [state, dispatch] = useReducer(gameReducer, undefined, createInitialGame);
 
   return (
-    <div className="flex min-h-dvh flex-col items-center gap-2 px-2 py-1.5 sm:gap-3 sm:py-3">
-      <div className="flex w-full max-w-[35rem] flex-col items-center gap-2 sm:gap-3">
+    <div className="game-shell">
+      <div className="game-column">
         <TopBar
           difficulty={state.difficulty}
           elapsedMs={state.elapsedMs}
           status={state.status}
           onTogglePause={() => dispatch({ type: "togglePause" })}
         />
-        <main className="flex w-full flex-col items-center gap-3">
-          <Board
-            state={state}
-            highlightPeers={settings.highlightPeers}
-            highlightSameDigit={settings.highlightSameDigit}
-            onSelect={(index) => dispatch({ type: "select", index })}
-          />
+        <main className="game-main">
+          <div className="board-area">
+            <Board
+              state={state}
+              highlightPeers={settings.highlightPeers}
+              highlightSameDigit={settings.highlightSameDigit}
+              onSelect={(index) => dispatch({ type: "select", index })}
+            />
+          </div>
           <ActionBar
             notesMode={state.notesMode}
             canUndo={state.history.length > 0}

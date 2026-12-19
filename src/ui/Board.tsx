@@ -123,7 +123,7 @@ export function Board({ state, highlightPeers, highlightSameDigit, onSelect }: B
   });
 
   return (
-    <div className="relative w-full">
+    <div className="sudoku-board-frame">
       <table role="grid" aria-label={t("board.label")} className="sudoku-board" inert={isPaused}>
         <tbody role="rowgroup" className="sudoku-body">
           {rows}

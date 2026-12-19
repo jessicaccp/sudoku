@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 const viewports = [
-  { width: 320, height: 568, name: "320px" },
-  { width: 640, height: 400, name: "640px (200% zoom at 1280px)" },
-  { width: 768, height: 1024, name: "768px" },
-  { width: 1280, height: 800, name: "1280px" },
+  { width: 320, height: 480, name: "320x480" },
+  { width: 320, height: 568, name: "320x568" },
+  { width: 640, height: 400, name: "640x400 (200% zoom at 1280x800)" },
+  { width: 768, height: 1024, name: "768x1024" },
+  { width: 1024, height: 600, name: "1024x600" },
+  { width: 1280, height: 620, name: "1280x620" },
+  { width: 1280, height: 800, name: "1280x800" },
 ];
 
 const themes = ["light", "dark"] as const;
@@ -33,6 +36,8 @@ for (const viewport of viewports) {
         expect(box).not.toBeNull();
         expect(box?.width).toBeCloseTo(box?.height ?? 0, 0);
         expect(box?.width ?? 0).toBeLessThanOrEqual(Math.min(viewport.width, 560));
+        expect(box?.y ?? 0).toBeGreaterThanOrEqual(0);
+        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport.height);
 
         const metrics = await page.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
@@ -41,9 +46,7 @@ for (const viewport of viewports) {
           innerHeight: window.innerHeight,
         }));
         expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
-        if (viewport.width === 320) {
-          expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.innerHeight);
-        }
+        expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.innerHeight);
 
         const buttonProblems = await page.evaluate(() => {
           const problems: string[] = [];
@@ -55,6 +58,14 @@ for (const viewport of viewports) {
             }
             if (button.scrollWidth > button.clientWidth + 1) {
               problems.push(`overflow: ${name}`);
+            }
+            if (
+              rect.top < -0.5 ||
+              rect.bottom > window.innerHeight + 0.5 ||
+              rect.left < -0.5 ||
+              rect.right > window.innerWidth + 0.5
+            ) {
+              problems.push(`outside viewport: ${name}`);
             }
             for (const child of Array.from(button.querySelectorAll("span, svg"))) {
               const childRect = child.getBoundingClientRect();
@@ -82,3 +93,52 @@ for (const viewport of viewports) {
     }
   }
 }
+
+test("keeps the minimum display floor when the viewport is smaller", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("sudoku.settings.v1", JSON.stringify({ theme: "light", language: "en" }));
+  });
+  await page.setViewportSize({ width: 280, height: 380 });
+  await page.goto("/");
+
+  const boardBox = await page.getByRole("grid", { name: "Sudoku board" }).boundingBox();
+  expect(boardBox).not.toBeNull();
+
+  const actionBoxes = [];
+  for (const name of ["Undo", "Redo", "Erase", "Notes"]) {
+    const box = await page.getByRole("button", { name, exact: true }).boundingBox();
+    expect(box).not.toBeNull();
+    if (box) actionBoxes.push(box);
+  }
+  expect(actionBoxes).toHaveLength(4);
+
+  const padBoxes = [];
+  for (let digit = 1; digit <= 9; digit += 1) {
+    const box = await page
+      .getByRole("button", { name: `Place ${digit}`, exact: true })
+      .boundingBox();
+    expect(box).not.toBeNull();
+    if (box) padBoxes.push(box);
+  }
+  expect(padBoxes).toHaveLength(9);
+
+  const metrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    scrollHeight: document.documentElement.scrollHeight,
+  }));
+  expect(metrics.scrollWidth).toBeGreaterThanOrEqual(320);
+  expect(metrics.scrollHeight).toBeGreaterThanOrEqual(400);
+
+  const boardBottom = (boardBox?.y ?? 0) + (boardBox?.height ?? 0);
+  const actionTop = Math.min(...actionBoxes.map((box) => box.y));
+  const actionBottom = Math.max(...actionBoxes.map((box) => box.y + box.height));
+  const padTop = Math.min(...padBoxes.map((box) => box.y));
+  const lastButtonBottom = Math.max(...padBoxes.map((box) => box.y + box.height));
+  expect(boardBottom).toBeLessThanOrEqual(actionTop);
+  expect(actionBottom).toBeLessThanOrEqual(padTop);
+  expect(lastButtonBottom).toBeLessThanOrEqual(metrics.scrollHeight);
+
+  await page.setViewportSize({ width: 1024, height: 300 });
+  const shortHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+  expect(shortHeight).toBeGreaterThanOrEqual(400);
+});

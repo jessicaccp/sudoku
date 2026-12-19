@@ -68,10 +68,64 @@
 }
 
 @layer components {
+  .game-shell {
+    --shell-space: clamp(0.25rem, 1.5dvh, 0.75rem);
+    --board-min: 13.75rem;
+
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    min-width: 20rem;
+    height: 100dvh;
+    min-height: 25rem;
+    padding: var(--shell-space) 0.5rem;
+  }
+
+  .game-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 35rem;
+    height: 100%;
+    min-height: 0;
+    gap: var(--shell-space);
+  }
+
+  .game-main {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-height: 0;
+    gap: var(--shell-space);
+  }
+
+  .board-area {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: var(--board-min);
+    container-type: size;
+  }
+
+  /* Both container axes cap the board so short windows keep the controls visible. */
+  .sudoku-board-frame {
+    position: relative;
+    width: min(100cqw, 100cqh);
+    min-width: var(--board-min);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+  }
+
   .sudoku-board {
     display: flex;
     flex-direction: column;
     width: 100%;
+    height: 100%;
     aspect-ratio: 1 / 1;
     border: 2px solid var(--border-strong);
     border-radius: 0.5rem;

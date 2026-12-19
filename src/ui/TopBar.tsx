@@ -16,9 +16,9 @@ export function TopBar({ difficulty, elapsedMs, status, onTogglePause }: TopBarP
   const isPaused = status === "paused";
 
   return (
-    <header className="flex w-full flex-col gap-2">
+    <header className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
       <h1 className="m-0 text-xl font-semibold tracking-tight">{t("app.title")}</h1>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
         <span className="rounded-md bg-surface-muted px-2.5 py-1 text-sm font-medium text-text-muted">
           {t(`difficulty.${difficulty}`)}
         </span>

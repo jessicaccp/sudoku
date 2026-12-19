@@ -7,13 +7,11 @@ below, implemented in `src/ui/styles.css` and the components in `src/ui/`.
 
 ## Layout
 
-- One centered column: header (`h1`, difficulty, timer, pause, menu), board, action row and digit
-  pad. The board and the controls share a `35rem` (560px) maximum width.
-- Vertical padding and gaps shrink at narrow widths so the 320px viewport fits without scrolling.
-- The board is a square sized from its container width; cells scale with container query units.
-- The digit pad sits below the board, in five columns on narrow screens (two rows) and nine columns
-  from the `sm` breakpoint. The action row is a 4-column grid; its icon and label stack on narrow
-  screens and sit side by side from the `sm` breakpoint.
+- One centered column: header (`h1`, difficulty, timer, pause, menu), board, action row and digit pad. The board and the controls share a `35rem` (560px) maximum width.
+- The shell is `100dvh` tall with fluid spacing (`clamp`) that shrinks on short windows. From the `sm` breakpoint the header is a single row; on narrow screens the title stays above the status row so the controls fit 320px.
+- The board sizes to `min(100cqw, 100cqh)` inside the flexible board area, so it follows the smaller of the column width and the height left by the header, action row and digit pad. Cells scale with container query units.
+- The shell floor is 320×400 CSS px (`20rem` by `25rem`) and the board floor is 220px (`13.75rem`). The full game fits without scrolling from 320×480 and at 640×400 (200% zoom of 1280×800); below those sizes the page scrolls instead of clipping controls or crushing the board.
+- The digit pad sits below the board, in five columns on narrow screens (two rows) and nine columns from the `sm` breakpoint. The action row is a 4-column grid; its icon and label stack on narrow screens and sit side by side from the `sm` breakpoint.
 - Control sizing follows the target minimum in `docs/specs/0001-mvp.md#accessibility`.
 
 ## Color and type
