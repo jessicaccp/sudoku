@@ -1,53 +1,31 @@
-import { boxOf, CELL_COUNT, columnOf, countBits, DIGIT_MASK, rowOf, SIZE } from "./board";
-import type { CellValue, Grid } from "./types";
+import { CELL_COUNT, countBits, DIGITS, digitBit, SIZE } from "./board";
+import {
+  addPlacedDigit,
+  type CandidateMasks,
+  candidateMaskAt,
+  createCandidateMasks,
+  hasPlacedDigit,
+  removePlacedDigit,
+} from "./candidate-masks";
+import type { CellValue, Digit, Grid } from "./types";
 
-interface Masks {
-  row: Int32Array;
-  column: Int32Array;
-  box: Int32Array;
-}
-
-function buildMasks(grid: readonly number[]): Masks | null {
-  const masks: Masks = {
-    row: new Int32Array(SIZE),
-    column: new Int32Array(SIZE),
-    box: new Int32Array(SIZE),
-  };
+function buildMasks(grid: Grid): CandidateMasks | null {
+  const masks = createCandidateMasks();
   for (let index = 0; index < CELL_COUNT; index++) {
     const value = grid[index] ?? 0;
     if (value === 0) {
       continue;
     }
-    if (value < 1 || value > SIZE) {
+    if (!Number.isInteger(value) || value < 1 || value > SIZE) {
       return null;
     }
-    const bit = 1 << value;
-    const row = rowOf(index);
-    const column = columnOf(index);
-    const box = boxOf(index);
-    if (
-      (masks.row[row] ?? 0) & bit ||
-      (masks.column[column] ?? 0) & bit ||
-      (masks.box[box] ?? 0) & bit
-    ) {
+    const digit = value as Digit;
+    if (hasPlacedDigit(masks, index, digit)) {
       return null;
     }
-    masks.row[row] = (masks.row[row] ?? 0) | bit;
-    masks.column[column] = (masks.column[column] ?? 0) | bit;
-    masks.box[box] = (masks.box[box] ?? 0) | bit;
+    addPlacedDigit(masks, index, digit);
   }
   return masks;
-}
-
-function candidateMask(masks: Masks, index: number): number {
-  return (
-    DIGIT_MASK &
-    ~(
-      (masks.row[rowOf(index)] ?? 0) |
-      (masks.column[columnOf(index)] ?? 0) |
-      (masks.box[boxOf(index)] ?? 0)
-    )
-  );
 }
 
 interface SearchResult {
@@ -59,7 +37,7 @@ function searchSolutions(grid: Grid, limit: number, captureSolution: boolean): S
   if (grid.length !== CELL_COUNT) {
     return { count: 0, solution: null };
   }
-  const cells = grid.slice() as number[];
+  const cells = grid.slice();
   const masks = buildMasks(cells);
   if (!masks) {
     return { count: 0, solution: null };
@@ -74,7 +52,7 @@ function searchSolutions(grid: Grid, limit: number, captureSolution: boolean): S
       if ((cells[index] ?? 0) !== 0) {
         continue;
       }
-      const candidates = candidateMask(masks, index);
+      const candidates = candidateMaskAt(masks, index);
       const count = countBits(candidates);
       if (count === 0) {
         return 0;
@@ -90,29 +68,21 @@ function searchSolutions(grid: Grid, limit: number, captureSolution: boolean): S
     }
     if (bestIndex === -1) {
       if (captureSolution && solution === null) {
-        solution = cells.slice() as CellValue[];
+        solution = cells.slice();
       }
       return 1;
     }
 
-    const row = rowOf(bestIndex);
-    const column = columnOf(bestIndex);
-    const box = boxOf(bestIndex);
     let total = 0;
-    for (let digit = 1; digit <= SIZE; digit++) {
-      const bit = 1 << digit;
-      if ((bestCandidates & bit) === 0) {
+    for (const digit of DIGITS) {
+      if ((bestCandidates & digitBit(digit)) === 0) {
         continue;
       }
       cells[bestIndex] = digit;
-      masks.row[row] = (masks.row[row] ?? 0) | bit;
-      masks.column[column] = (masks.column[column] ?? 0) | bit;
-      masks.box[box] = (masks.box[box] ?? 0) | bit;
+      addPlacedDigit(masks, bestIndex, digit);
       total += search();
       cells[bestIndex] = 0;
-      masks.row[row] = (masks.row[row] ?? 0) & ~bit;
-      masks.column[column] = (masks.column[column] ?? 0) & ~bit;
-      masks.box[box] = (masks.box[box] ?? 0) & ~bit;
+      removePlacedDigit(masks, bestIndex, digit);
       if (total >= limit) {
         return limit;
       }

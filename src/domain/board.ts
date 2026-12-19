@@ -1,9 +1,17 @@
-import type { CellValue, Grid } from "./types";
+import type { CellValue, Digit, Grid } from "./types";
 
 export const SIZE = 9;
 export const BOX_SIZE = 3;
 export const CELL_COUNT = SIZE * SIZE;
 export const DIGIT_MASK = 0x3fe;
+export const DIGITS: readonly Digit[] = Array.from(
+  { length: SIZE },
+  (_, offset) => (offset + 1) as Digit,
+);
+
+export function digitBit(digit: Digit): number {
+  return 1 << digit;
+}
 
 export function rowOf(index: number): number {
   return Math.floor(index / SIZE);
@@ -61,6 +69,34 @@ export const PEERS: readonly (readonly number[])[] = Array.from(
     ),
   ],
 );
+
+export function isCellValue(value: unknown): value is CellValue {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= SIZE;
+}
+
+export function isGrid(value: unknown): value is Grid {
+  return Array.isArray(value) && value.length === CELL_COUNT && value.every(isCellValue);
+}
+
+export function isCellIndex(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value < CELL_COUNT;
+}
+
+export function areGivensConsistent(
+  givens: readonly CellValue[],
+  solution: readonly CellValue[],
+): boolean {
+  if (givens.length !== CELL_COUNT || solution.length !== CELL_COUNT) {
+    return false;
+  }
+  for (let index = 0; index < CELL_COUNT; index++) {
+    const given = givens[index] ?? 0;
+    if (given !== 0 && given !== solution[index]) {
+      return false;
+    }
+  }
+  return true;
+}
 
 export function findConflicts(grid: Grid): Set<number> {
   const conflicts = new Set<number>();

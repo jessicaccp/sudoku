@@ -1,10 +1,10 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CELL_COUNT, findConflicts, isValidSolution } from "./board";
-import { DIFFICULTIES, generate, randomSeed } from "./generator";
+import { generate, randomSeed } from "./generator";
 import { rate, TECHNIQUE_LEVEL } from "./rater";
 import { countSolutions } from "./solver";
-import type { Difficulty } from "./types";
+import { DIFFICULTIES, type Difficulty } from "./types";
 
 function expectValidPuzzle(seed: string, difficulty: Difficulty): void {
   const puzzle = generate(seed, difficulty);

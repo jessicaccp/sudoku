@@ -4,7 +4,13 @@ export type CellValue = 0 | Digit;
 
 export type Grid = readonly CellValue[];
 
-export type Difficulty = "easy" | "medium" | "hard" | "expert";
+export const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
+
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
+export function isDifficulty(value: unknown): value is Difficulty {
+  return typeof value === "string" && DIFFICULTIES.some((entry) => entry === value);
+}
 
 export interface Puzzle {
   readonly seed: string;

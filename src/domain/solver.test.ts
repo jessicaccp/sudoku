@@ -1,29 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { isValidSolution, SIZE } from "./board";
+import { emptyGrid, gridWithCells, patternGrid } from "../../tests/fixtures/grid";
+import { CELL_COUNT, isValidSolution } from "./board";
 import { countSolutions, solveGrid } from "./solver";
-import type { Grid } from "./types";
-
-function patternGrid(): Grid {
-  const values: number[] = [];
-  for (let row = 0; row < 9; row++) {
-    for (let column = 0; column < SIZE; column++) {
-      values.push(((row * 3 + Math.floor(row / 3) + column) % 9) + 1);
-    }
-  }
-  return values as Grid;
-}
-
-function emptyGrid(): Grid {
-  return new Array(81).fill(0) as Grid;
-}
-
-function withCells(base: Grid, changes: Record<number, number>): Grid {
-  const copy = base.slice() as number[];
-  for (const [index, value] of Object.entries(changes)) {
-    copy[Number(index)] = value;
-  }
-  return copy as Grid;
-}
 
 describe("countSolutions", () => {
   it("counts a complete grid as one solution", () => {
@@ -36,12 +14,12 @@ describe("countSolutions", () => {
   });
 
   it("returns zero for contradictory givens", () => {
-    const contradictory = withCells(emptyGrid(), { 0: 1, 1: 1 });
+    const contradictory = gridWithCells(emptyGrid(), { 0: 1, 1: 1 });
     expect(countSolutions(contradictory)).toBe(0);
   });
 
   it("caps the count when a partial grid has many solutions", () => {
-    const partial = withCells(emptyGrid(), {
+    const partial = gridWithCells(emptyGrid(), {
       0: 1,
       1: 2,
       2: 3,
@@ -56,7 +34,7 @@ describe("countSolutions", () => {
   });
 
   it("returns zero for grids of the wrong length", () => {
-    expect(countSolutions(new Array(80).fill(0) as Grid)).toBe(0);
+    expect(countSolutions(emptyGrid().slice(0, CELL_COUNT - 1))).toBe(0);
   });
 
   it("rejects invalid solution limits", () => {
@@ -69,7 +47,7 @@ describe("countSolutions", () => {
 describe("solveGrid", () => {
   it("solves a grid with a unique solution and keeps the givens", () => {
     const solved = patternGrid();
-    const givens = withCells(solved, {
+    const givens = gridWithCells(solved, {
       0: 0,
       1: 0,
       10: 0,
@@ -80,7 +58,7 @@ describe("solveGrid", () => {
     expect(result).not.toBeNull();
     if (result) {
       expect(isValidSolution(result)).toBe(true);
-      for (let index = 0; index < 81; index++) {
+      for (let index = 0; index < CELL_COUNT; index++) {
         const given = givens[index] ?? 0;
         if (given !== 0) {
           expect(result[index]).toBe(given);
@@ -90,10 +68,10 @@ describe("solveGrid", () => {
   });
 
   it("returns null when there is no solution", () => {
-    expect(solveGrid(withCells(emptyGrid(), { 0: 1, 1: 1 }))).toBeNull();
+    expect(solveGrid(gridWithCells(emptyGrid(), { 0: 1, 1: 1 }))).toBeNull();
   });
 
   it("returns null for grids of the wrong length", () => {
-    expect(solveGrid(new Array(80).fill(0) as Grid)).toBeNull();
+    expect(solveGrid(emptyGrid().slice(0, CELL_COUNT - 1))).toBeNull();
   });
 });

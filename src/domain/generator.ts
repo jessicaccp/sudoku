@@ -1,10 +1,14 @@
-import { boxOf, CELL_COUNT, columnOf, countBits, DIGIT_MASK, rowOf, SIZE } from "./board";
+import { CELL_COUNT, countBits, DIGITS, digitBit } from "./board";
+import {
+  addPlacedDigit,
+  candidateMaskAt,
+  createCandidateMasks,
+  removePlacedDigit,
+} from "./candidate-masks";
 import { createRandom, randomInt, shuffle } from "./random";
 import { rate, TECHNIQUE_LEVEL } from "./rater";
 import { countSolutions } from "./solver";
-import type { CellValue, Difficulty, Grid, Puzzle } from "./types";
-
-export const DIFFICULTIES: readonly Difficulty[] = ["easy", "medium", "hard", "expert"];
+import type { CellValue, Difficulty, Puzzle } from "./types";
 
 const TARGET_GIVENS: Record<Difficulty, number> = {
   easy: 40,
@@ -15,23 +19,19 @@ const TARGET_GIVENS: Record<Difficulty, number> = {
 
 const MAX_ATTEMPTS = 1000;
 
-function generateSolution(random: () => number): number[] {
-  const grid = new Array<number>(CELL_COUNT).fill(0);
-  const rows = new Int32Array(SIZE);
-  const columns = new Int32Array(SIZE);
-  const boxes = new Int32Array(SIZE);
+function generateSolution(random: () => number): CellValue[] {
+  const grid = new Array<CellValue>(CELL_COUNT).fill(0);
+  const masks = createCandidateMasks();
 
   const fill = (): boolean => {
     let bestIndex = -1;
     let bestCandidates = 0;
-    let bestCount = SIZE + 1;
+    let bestCount = DIGITS.length + 1;
     for (let index = 0; index < CELL_COUNT; index++) {
-      if (grid[index] !== 0) {
+      if ((grid[index] ?? 0) !== 0) {
         continue;
       }
-      const mask =
-        DIGIT_MASK &
-        ~((rows[rowOf(index)] ?? 0) | (columns[columnOf(index)] ?? 0) | (boxes[boxOf(index)] ?? 0));
+      const mask = candidateMaskAt(masks, index);
       const count = countBits(mask);
       if (count === 0) {
         return false;
@@ -49,28 +49,15 @@ function generateSolution(random: () => number): number[] {
       return true;
     }
 
-    const digits: number[] = [];
-    for (let digit = 1; digit <= SIZE; digit++) {
-      if ((bestCandidates & (1 << digit)) !== 0) {
-        digits.push(digit);
-      }
-    }
-    const row = rowOf(bestIndex);
-    const column = columnOf(bestIndex);
-    const box = boxOf(bestIndex);
+    const digits = DIGITS.filter((digit) => (bestCandidates & digitBit(digit)) !== 0);
     for (const digit of shuffle(digits, random)) {
-      const bit = 1 << digit;
       grid[bestIndex] = digit;
-      rows[row] = (rows[row] ?? 0) | bit;
-      columns[column] = (columns[column] ?? 0) | bit;
-      boxes[box] = (boxes[box] ?? 0) | bit;
+      addPlacedDigit(masks, bestIndex, digit);
       if (fill()) {
         return true;
       }
       grid[bestIndex] = 0;
-      rows[row] = (rows[row] ?? 0) & ~bit;
-      columns[column] = (columns[column] ?? 0) & ~bit;
-      boxes[box] = (boxes[box] ?? 0) & ~bit;
+      removePlacedDigit(masks, bestIndex, digit);
     }
     return false;
   };
@@ -81,7 +68,11 @@ function generateSolution(random: () => number): number[] {
   return grid;
 }
 
-function digPuzzle(solution: readonly number[], random: () => number, target: number): number[] {
+function digPuzzle(
+  solution: readonly CellValue[],
+  random: () => number,
+  target: number,
+): CellValue[] {
   const puzzle = solution.slice();
   const pairs: number[][] = [];
   for (let index = 0; index <= Math.floor(CELL_COUNT / 2); index++) {
@@ -97,7 +88,7 @@ function digPuzzle(solution: readonly number[], random: () => number, target: nu
     for (const index of pair) {
       puzzle[index] = 0;
     }
-    if (countSolutions(puzzle as Grid, 2) === 1) {
+    if (countSolutions(puzzle, 2) === 1) {
       givens -= pair.length;
     } else {
       pair.forEach((index, position) => {
@@ -113,12 +104,12 @@ export function generate(seed: string, difficulty: Difficulty): Puzzle {
     const random = createRandom(`${seed}:${difficulty}:${attempt}`);
     const solution = generateSolution(random);
     const puzzle = digPuzzle(solution, random, TARGET_GIVENS[difficulty]);
-    if (rate(puzzle as Grid) === TECHNIQUE_LEVEL[difficulty]) {
+    if (rate(puzzle) === TECHNIQUE_LEVEL[difficulty]) {
       return {
         seed,
         difficulty,
-        givens: puzzle as CellValue[],
-        solution: solution as CellValue[],
+        givens: puzzle,
+        solution,
       };
     }
   }

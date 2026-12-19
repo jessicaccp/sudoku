@@ -6,6 +6,8 @@ import {
   columnOf,
   countBits,
   DIGIT_MASK,
+  DIGITS,
+  digitBit,
   LINES,
   PEERS,
   ROWS,
@@ -13,7 +15,7 @@ import {
   SIZE,
   UNITS,
 } from "./board";
-import type { Difficulty, Grid } from "./types";
+import type { CellValue, Difficulty, Digit, Grid } from "./types";
 
 export type TechniqueLevel = 1 | 2 | 3 | 4;
 
@@ -24,7 +26,7 @@ export const TECHNIQUE_LEVEL: Record<Difficulty, TechniqueLevel> = {
   expert: 4,
 };
 
-function computeCandidates(grid: readonly number[]): Int16Array | null {
+function computeCandidates(grid: readonly CellValue[]): Int16Array | null {
   const candidates = new Int16Array(CELL_COUNT);
   for (let index = 0; index < CELL_COUNT; index++) {
     if ((grid[index] ?? 0) !== 0) {
@@ -34,7 +36,7 @@ function computeCandidates(grid: readonly number[]): Int16Array | null {
     for (const peer of PEERS[index] ?? []) {
       const value = grid[peer] ?? 0;
       if (value !== 0) {
-        used |= 1 << value;
+        used |= digitBit(value);
       }
     }
     const mask = DIGIT_MASK & ~used;
@@ -46,10 +48,10 @@ function computeCandidates(grid: readonly number[]): Int16Array | null {
   return candidates;
 }
 
-function place(grid: number[], candidates: Int16Array, index: number, digit: number): void {
+function place(grid: CellValue[], candidates: Int16Array, index: number, digit: Digit): void {
   grid[index] = digit;
   candidates[index] = 0;
-  const bit = 1 << digit;
+  const bit = digitBit(digit);
   for (const peer of PEERS[index] ?? []) {
     if ((grid[peer] ?? 0) === 0 && candidates[peer] !== undefined) {
       candidates[peer] = (candidates[peer] ?? 0) & ~bit;
@@ -57,14 +59,40 @@ function place(grid: number[], candidates: Int16Array, index: number, digit: num
   }
 }
 
-function applyNakedSingle(grid: number[], candidates: Int16Array): boolean {
+function placedDigitsInUnit(unit: readonly number[], grid: readonly CellValue[]): number {
+  let placed = 0;
+  for (const index of unit) {
+    const value = grid[index] ?? 0;
+    if (value !== 0) {
+      placed |= digitBit(value);
+    }
+  }
+  return placed;
+}
+
+function cellsWithCandidate(
+  unit: readonly number[],
+  grid: readonly CellValue[],
+  candidates: Int16Array,
+  bit: number,
+): number[] {
+  const cells: number[] = [];
+  for (const index of unit) {
+    if ((grid[index] ?? 0) === 0 && ((candidates[index] ?? 0) & bit) !== 0) {
+      cells.push(index);
+    }
+  }
+  return cells;
+}
+
+function applyNakedSingle(grid: CellValue[], candidates: Int16Array): boolean {
   for (let index = 0; index < CELL_COUNT; index++) {
     if ((grid[index] ?? 0) !== 0) {
       continue;
     }
     const mask = candidates[index] ?? 0;
     if (countBits(mask) === 1) {
-      const digit = Math.log2(mask);
+      const digit = Math.log2(mask) as Digit;
       place(grid, candidates, index, digit);
       return true;
     }
@@ -72,31 +100,21 @@ function applyNakedSingle(grid: number[], candidates: Int16Array): boolean {
   return false;
 }
 
-function applyHiddenSingle(grid: number[], candidates: Int16Array): boolean {
+function applyHiddenSingle(grid: CellValue[], candidates: Int16Array): boolean {
   for (const unit of UNITS) {
-    let placedDigits = 0;
-    for (const index of unit) {
-      const value = grid[index] ?? 0;
-      if (value !== 0) {
-        placedDigits |= 1 << value;
-      }
-    }
-    for (let digit = 1; digit <= SIZE; digit++) {
-      const bit = 1 << digit;
+    const placedDigits = placedDigitsInUnit(unit, grid);
+    for (const digit of DIGITS) {
+      const bit = digitBit(digit);
       if ((placedDigits & bit) !== 0) {
         continue;
       }
-      let found = -1;
-      let count = 0;
-      for (const index of unit) {
-        if ((grid[index] ?? 0) === 0 && ((candidates[index] ?? 0) & bit) !== 0) {
-          found = index;
-          count++;
+      const cells = cellsWithCandidate(unit, grid, candidates, bit);
+      if (cells.length === 1) {
+        const found = cells[0];
+        if (found !== undefined) {
+          place(grid, candidates, found, digit);
+          return true;
         }
-      }
-      if (count === 1 && found !== -1) {
-        place(grid, candidates, found, digit);
-        return true;
       }
     }
   }
@@ -104,7 +122,7 @@ function applyHiddenSingle(grid: number[], candidates: Int16Array): boolean {
 }
 
 function eliminateFrom(
-  grid: readonly number[],
+  grid: readonly CellValue[],
   candidates: Int16Array,
   cells: readonly number[],
   excluded: ReadonlySet<number>,
@@ -124,21 +142,17 @@ function eliminateFrom(
   return changed;
 }
 
-function applyLockedCandidates(grid: readonly number[], candidates: Int16Array): boolean {
+function applyLockedCandidates(grid: readonly CellValue[], candidates: Int16Array): boolean {
   // Pointing: inside a box, a digit confined to one row or column leaves the rest of that line.
   for (const unit of BOXES) {
     const inBox = new Set(unit);
-    for (let digit = 1; digit <= SIZE; digit++) {
-      const bit = 1 << digit;
-      if (unit.some((index) => (grid[index] ?? 0) === digit)) {
+    const placedDigits = placedDigitsInUnit(unit, grid);
+    for (const digit of DIGITS) {
+      const bit = digitBit(digit);
+      if ((placedDigits & bit) !== 0) {
         continue;
       }
-      const cells: number[] = [];
-      for (const index of unit) {
-        if ((grid[index] ?? 0) === 0 && ((candidates[index] ?? 0) & bit) !== 0) {
-          cells.push(index);
-        }
-      }
+      const cells = cellsWithCandidate(unit, grid, candidates, bit);
       if (cells.length < 2) {
         continue;
       }
@@ -163,17 +177,13 @@ function applyLockedCandidates(grid: readonly number[], candidates: Int16Array):
 
   // Claiming: inside a row or column, a digit confined to one box leaves the rest of that box.
   for (const line of LINES) {
-    for (let digit = 1; digit <= SIZE; digit++) {
-      const bit = 1 << digit;
-      if (line.some((index) => (grid[index] ?? 0) === digit)) {
+    const placedDigits = placedDigitsInUnit(line, grid);
+    for (const digit of DIGITS) {
+      const bit = digitBit(digit);
+      if ((placedDigits & bit) !== 0) {
         continue;
       }
-      const cells: number[] = [];
-      for (const index of line) {
-        if ((grid[index] ?? 0) === 0 && ((candidates[index] ?? 0) & bit) !== 0) {
-          cells.push(index);
-        }
-      }
+      const cells = cellsWithCandidate(line, grid, candidates, bit);
       if (cells.length < 2) {
         continue;
       }
@@ -195,7 +205,7 @@ function applyLockedCandidates(grid: readonly number[], candidates: Int16Array):
   return false;
 }
 
-function applyPairs(grid: readonly number[], candidates: Int16Array): boolean {
+function applyPairs(grid: readonly CellValue[], candidates: Int16Array): boolean {
   for (const unit of UNITS) {
     const emptyCells = unit.filter((index) => (grid[index] ?? 0) === 0);
 
@@ -231,20 +241,14 @@ function applyPairs(grid: readonly number[], candidates: Int16Array): boolean {
     }
 
     // Hidden pair: two digits confined to the same two cells remove other candidates from them.
-    const cellsByDigit = new Map<number, number[]>();
-    const placed = new Set<number>();
-    for (const index of unit) {
-      const value = grid[index] ?? 0;
-      if (value !== 0) {
-        placed.add(value);
-      }
-    }
-    for (let digit = 1; digit <= SIZE; digit++) {
-      if (placed.has(digit)) {
+    const cellsByDigit = new Map<Digit, number[]>();
+    const placed = placedDigitsInUnit(unit, grid);
+    for (const digit of DIGITS) {
+      const bit = digitBit(digit);
+      if ((placed & bit) !== 0) {
         continue;
       }
-      const bit = 1 << digit;
-      const cells = emptyCells.filter((index) => ((candidates[index] ?? 0) & bit) !== 0);
+      const cells = cellsWithCandidate(unit, grid, candidates, bit);
       if (cells.length >= 2 && cells.length <= SIZE) {
         cellsByDigit.set(digit, cells);
       }
@@ -272,7 +276,7 @@ function applyPairs(grid: readonly number[], candidates: Int16Array): boolean {
         ) {
           continue;
         }
-        const keep = (1 << first) | (1 << second);
+        const keep = digitBit(first) | digitBit(second);
         let changed = false;
         for (const index of firstCells) {
           const cellMask = candidates[index] ?? 0;
@@ -290,8 +294,8 @@ function applyPairs(grid: readonly number[], candidates: Int16Array): boolean {
   return false;
 }
 
-export function solveWithTechniques(puzzle: Grid): { level: TechniqueLevel; grid: number[] } {
-  const grid = puzzle.slice() as number[];
+export function solveWithTechniques(puzzle: Grid): { level: TechniqueLevel; grid: Grid } {
+  const grid = puzzle.slice();
   const candidates = computeCandidates(grid);
   if (!candidates) {
     return { level: 4, grid };
