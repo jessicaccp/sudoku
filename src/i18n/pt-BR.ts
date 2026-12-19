@@ -33,6 +33,7 @@ export const ptBR: Messages = {
   "win.title": "Puzzle resolvido",
   "win.time": "Tempo: {time}",
   "win.newGame": "Jogar novamente",
+  "conflict.announcement": "Conflito na linha {row}, coluna {column}.",
   "cell.label.given": "Linha {row}, coluna {column}, {value}, valor fixo",
   "cell.label.givenConflict": "Linha {row}, coluna {column}, {value}, valor fixo, conflito",
   "cell.label.value": "Linha {row}, coluna {column}, {value}",

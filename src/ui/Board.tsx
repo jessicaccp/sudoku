@@ -1,6 +1,6 @@
 // biome-ignore-all lint/a11y/noRedundantRoles: flex/grid layout strips the implicit table roles, so rows and rowgroups stay explicit.
 // biome-ignore-all lint/a11y/noNoninteractiveElementToInteractiveRole: ARIA grid widgets are laid out on table elements.
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { columnOf, DIGITS, digitBit, indexOf, PEERS, ROWS, rowOf, SIZE } from "../domain/board";
 import { conflictsOf } from "../game/reducer";
 import type { GameState } from "../game/types";
@@ -54,6 +54,14 @@ export function Board({
   const selectedValue = selectedIndex === null ? 0 : (state.values[selectedIndex] ?? 0);
   const tabbableIndex = selectedIndex ?? 0;
   const isPaused = state.status === "paused";
+  const wasInert = useRef(inert);
+
+  useEffect(() => {
+    if (wasInert.current && !inert && document.activeElement === document.body) {
+      cellRefs.current[tabbableIndex]?.focus();
+    }
+    wasInert.current = inert;
+  }, [inert, tabbableIndex]);
 
   const rows = ROWS.map((rowCells) => {
     const cells = rowCells.map((index) => {

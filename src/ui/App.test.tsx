@@ -254,12 +254,53 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Puzzle solved" })).toBeInTheDocument();
     expect(screen.getByText("Time: 00:00")).toBeInTheDocument();
     expect(screen.getByText("0 mistakes")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Puzzle solved");
     const playAgain = screen.getByRole("button", { name: "Play again" });
     expect(playAgain).toHaveFocus();
 
     await user.click(playAgain);
     expect(screen.queryByRole("heading", { name: "Puzzle solved" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Menu" })).toBeEnabled();
+  });
+
+  it("announces conflicts through the polite live region and clears the message when resolved", async () => {
+    const user = userEvent.setup();
+    const solution = patternGrid();
+    const givens = solution.slice();
+    givens[1] = 0;
+    saveGame(createGame({ seed: "conflict-game", difficulty: "easy", givens, solution }));
+    render(<App />);
+
+    const cell = screen.getAllByRole("gridcell")[1];
+    if (!cell) {
+      throw new Error("No grid cell rendered");
+    }
+    await user.click(cell);
+    await user.click(screen.getByRole("button", { name: "Place 1" }));
+    const message = await screen.findByText("Conflict in row 1, column 2.");
+    expect(message.closest("[role='status']")).toHaveAttribute("aria-live", "polite");
+
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.queryByText("Conflict in row 1, column 2.")).not.toBeInTheDocument();
+  });
+
+  it("announces generation failures politely and offers a retry action", async () => {
+    window.history.replaceState(null, "", "/?seed=known-seed&d=easy");
+    const originalWorker = globalThis.Worker;
+    globalThis.Worker = class {
+      constructor() {
+        throw new Error("Worker unavailable");
+      }
+    } as unknown as typeof Worker;
+    try {
+      render(<App />);
+      const message = await screen.findByText("Could not generate the puzzle.");
+      expect(message.closest("[role='status']")).toHaveAttribute("aria-live", "polite");
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    } finally {
+      globalThis.Worker = originalWorker;
+    }
   });
 
   it("ignores shortcuts while typing in a form field", async () => {

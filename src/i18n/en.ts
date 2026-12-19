@@ -31,6 +31,7 @@ export const en = {
   "win.title": "Puzzle solved",
   "win.time": "Time: {time}",
   "win.newGame": "Play again",
+  "conflict.announcement": "Conflict in row {row}, column {column}.",
   "cell.label.given": "Row {row}, column {column}, {value}, given",
   "cell.label.givenConflict": "Row {row}, column {column}, {value}, given, conflict",
   "cell.label.value": "Row {row}, column {column}, {value}",

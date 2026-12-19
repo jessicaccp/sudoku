@@ -15,6 +15,7 @@ import { SettingsDialog } from "./SettingsDialog";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { TopBar } from "./TopBar";
 import { ThemeProvider } from "./theme-context";
+import { useConflictAnnouncement } from "./use-conflict-announcement";
 import { useGameShortcuts } from "./use-game-shortcuts";
 import { useGameTimer } from "./use-game-timer";
 import { useGamePersistence } from "./use-persisted-game";
@@ -73,7 +74,7 @@ function LoadingScreen({
           <h1 className="m-0 text-xl font-semibold tracking-tight">{t("app.title")}</h1>
           {failed ? (
             <>
-              <p role="alert" className="m-0 text-sm">
+              <p role="status" aria-live="polite" className="m-0 text-sm">
                 {t("generation.failed")}
               </p>
               <ControlButton onClick={onRetry}>{t("generation.retry")}</ControlButton>
@@ -139,6 +140,8 @@ function GameView({
     dispatch,
   });
 
+  useConflictAnnouncement(state);
+
   let overlay: ReactNode = null;
   if (generationStatus === "generating") {
     overlay = (
@@ -148,7 +151,7 @@ function GameView({
     );
   } else if (generationStatus === "failed") {
     overlay = (
-      <div role="alert" className="board-overlay">
+      <div role="status" aria-live="polite" className="board-overlay">
         <p className="m-0 text-base font-medium">{t("generation.failed")}</p>
         <ControlButton onClick={onRetry}>{t("generation.retry")}</ControlButton>
       </div>

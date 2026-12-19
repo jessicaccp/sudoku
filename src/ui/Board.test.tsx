@@ -27,6 +27,7 @@ function renderBoard(
     readonly highlightPeers?: boolean;
     readonly highlightSameDigit?: boolean;
     readonly onSelect?: (index: number) => void;
+    readonly inert?: boolean;
   } = {},
 ) {
   return render(
@@ -36,6 +37,7 @@ function renderBoard(
         highlightPeers={options.highlightPeers ?? true}
         highlightSameDigit={options.highlightSameDigit ?? true}
         onSelect={options.onSelect ?? (() => {})}
+        inert={options.inert}
       />
     </LocaleProvider>,
   );
@@ -190,6 +192,20 @@ describe("Board", () => {
     expect(clamped).toHaveAccessibleName("Row 1, column 1, 1, given");
     expect(clamped).toHaveFocus();
     expect(clamped).toHaveAttribute("tabindex", "0");
+  });
+
+  it("returns focus to the selected cell when the board stops being inert", () => {
+    const state = play(initialState(), { type: "select", index: 10 });
+    const view = (inert: boolean) => (
+      <LocaleProvider>
+        <Board state={state} highlightPeers highlightSameDigit onSelect={() => {}} inert={inert} />
+      </LocaleProvider>
+    );
+    const { rerender } = render(view(true));
+    const cell = screen.getByRole("gridcell", { name: "Row 2, column 2, empty" });
+    expect(document.activeElement).toBe(document.body);
+    rerender(view(false));
+    expect(cell).toHaveFocus();
   });
 
   it("covers the board while paused", () => {
