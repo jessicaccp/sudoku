@@ -8,14 +8,14 @@ This note compares maintained React libraries that could replace hand-written co
 
 This evaluation uses the constraints owned by `docs/specs/0001-mvp.md` (Goal, Assumptions, Stack, Architecture, Security and privacy) and does not restate them. Adoption follows the dependency policy in `docs/PRINCIPLES.md`.
 
-One spec rule directly affects this note: "No router, no state library, no icon library beyond inline SVG." It exists to keep the bundle small and the architecture explicit. Lucide renders inline SVG and makes no network requests, but adopting it still requires updating that spec line.
+The spec stack defers icon, class composition, headless widget and hook dependencies to the dependency policy in `docs/PRINCIPLES.md#dependency-policy`; this note records the evaluation evidence behind the current recommendations. Lucide renders inline SVG and makes no network requests.
 
 ## How the numbers were collected
 
 - Package versions and licenses come from the npm registry (`https://registry.npmjs.org/<package>/latest`).
 - Latest publish dates come from the npm registry packument (`time[dist-tags.latest]`).
 - Weekly downloads come from the npm downloads API for `2026-12-12` through `2026-12-18` (`https://api.npmjs.org/downloads/point/last-week/<package>`).
-- Repository stars, archived status and last push time come from the GitHub REST API (`https://api.github.com/repos/<owner>/<repo>`) on 2026-12-19.
+- Repository stars and last push time come from the GitHub REST API (`https://api.github.com/repos/<owner>/<repo>`) on 2026-12-19.
 - React compatibility comes from each package's declared `peerDependencies`.
 - Documentation claims are linked to the official project pages listed at the end of this note.
 
@@ -25,7 +25,7 @@ Download counts include CI and automated installs. They are an adoption signal, 
 
 | Area                      | Recommendation                                                        | Reason                                                                                                              | Caveat                                                                                                                       |
 | ------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Icons                     | Adopt `lucide-react` for the next icon change                         | Inline SVG components, tree-shakable, typed props, React 19 support, active releases, ISC license                   | Not installed yet; spec update required                                                                                      |
+| Icons                     | Adopt `lucide-react` for the next icon change                         | Inline SVG components, tree-shakable, typed props, React 19 support, active releases, ISC license                   | Not installed yet; adopt on the next icon change                                                                             |
 | Class composition         | Adopt `cn`                                                            | Conditional class joining plus Tailwind conflict resolution in one zero-dependency package with Tailwind v4 support | Young package (first release September 2026); `clsx` + `tailwind-merge` is the conservative fallback                         |
 | Headless components       | No install now; choose `@base-ui/react` if a complex widget is needed | Unstyled, WAI-ARIA focused, React 17+, MIT, active, supported by shadcn/ui                                          | Native `<dialog>` and native inputs already cover the settings dialog                                                        |
 | Generic hooks             | Adopt `usehooks-ts` selectively                                       | TypeScript-first hook collection, tree-shakable, React 19 support, active repository                                | Latest npm release is February 2025; package metadata lists `lodash.debounce` as a dependency                                |
@@ -117,7 +117,7 @@ The app currently has seven hand-written inline SVG icons in `src/ui/icons.tsx`:
 - Package metadata: no dependencies, `sideEffects: false`, exports both the main entry and per-icon paths.
 - Fit: best match for the current design. The icons are inline SVG on a 24px grid with a consistent stroke, so the existing button layout and Tailwind classes stay unchanged. Pass `strokeWidth={1.8}` to preserve the current visual weight if desired.
 - Constraint check: CSP allows inline SVG, and no network request is made. Keep `aria-hidden="true"` and `focusable="false"` on decorative icons so the button's translated text remains the accessible name.
-- Spec check: adopting this package would replace the "no icon library beyond inline SVG" line with a narrower rule such as "inline SVG icon components from `lucide-react` only."
+- Spec check: the Stack section defers icon dependencies to `docs/PRINCIPLES.md#dependency-policy`, so adopting it changes only the dependency record and lockfile; no spec line needs to change.
 
 ### Other icon options
 

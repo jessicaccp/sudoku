@@ -30,6 +30,8 @@ Code rules (layering, naming, types, comments, trust boundaries, DRY) live in `d
 
 Prefer a maintained, well-adopted library over hand-written code when it replaces real complexity and fits the project constraints. Do not add a dependency for a small problem the platform already solves, and do not install a library before the feature that needs it exists.
 
+At the start of each delivery step, check the current recommendations in `docs/research/react-libraries.md#recommendations-at-a-glance` and record in that note whether each relevant candidate is adopted, deferred or declined, with the reason.
+
 Before adding or upgrading a runtime dependency:
 
 1. Check official documentation, package registry metadata and repository activity, including React 19 compatibility, TypeScript types, ESM and tree-shaking support.
@@ -47,7 +49,7 @@ This section is the single source for verification steps. Every code change ends
 
 1. `pnpm format` when files changed, then `pnpm verify`.
 2. `pnpm test:e2e` for UI changes and any change that affects the built site, security or PWA.
-3. A browser check for UI changes at 320px, 768px and 1280px widths, at 200% zoom, in both themes and both languages, plus screenshots where visual decisions changed.
+3. A browser check for UI changes at 320px, 768px and 1280px widths, at 200% zoom, on short windows, in both themes and both languages, plus screenshots where visual decisions changed.
 4. `pnpm audit` after adding or upgrading dependencies.
 5. A final `git status` and diff check for stray files, debug code, credentials or accidental reformatting.
 
