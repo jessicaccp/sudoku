@@ -9,7 +9,8 @@ Sudoku is an operate-mode interface: precision and restraint over expression. UI
 - The board sizes to `min(100cqw, 100cqh)` inside the flexible board area, so it follows the smaller of the column width and the height left by the header, action row and digit pad. Cells scale with container query units.
 - The shell floor is 320×400 CSS px (`20rem` by `25rem`) and the board floor is 220px (`13.75rem`). The full game fits without scrolling from 320×480 and at 640×400 (200% zoom of 1280×800); below those sizes the page scrolls instead of clipping controls or crushing the board.
 - The digit pad sits below the board, in five columns on narrow screens (two rows) and nine columns from the `sm` breakpoint. The action row is a 4-column grid; its icon and label stack on narrow screens and sit side by side from the `sm` breakpoint.
-- Control sizing follows the target minimum in `docs/specs/0001-mvp.md#accessibility`.
+- Control sizing follows the target minimum in `docs/specs/0001-mvp.md#accessibility`. Buttons and cells set `touch-action: manipulation` to avoid tap delay.
+- Dialogs use native `<dialog>` with a raised surface, strong border, `1.25rem` padding, `0.5rem` radius, `0 1rem 2.5rem rgb(0 0 0 / 0.25)` shadow, `55%` black backdrop, width `min(32rem, calc(100vw - 2rem))`, max height `calc(100dvh - 2rem)` and internal scrolling. The shortcuts dialog focuses the dialog container so long content opens at the top and returns focus to the previously focused control when closed.
 
 ## Color and type
 
