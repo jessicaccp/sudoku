@@ -5,7 +5,7 @@ import {
   createCandidateMasks,
   removePlacedDigit,
 } from "./candidate-masks";
-import { createRandom, randomInt, shuffle } from "./random";
+import { createRandom, shuffle } from "./random";
 import { rate, TECHNIQUE_LEVEL } from "./rater";
 import { countSolutions } from "./solver";
 import type { CellValue, Difficulty, Puzzle } from "./types";
@@ -120,7 +120,8 @@ export function randomSeed(random: () => number = Math.random): string {
   const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
   let seed = "";
   for (let i = 0; i < 8; i++) {
-    seed += alphabet.charAt(randomInt(random, alphabet.length));
+    const index = Math.min(alphabet.length - 1, Math.floor(random() * alphabet.length));
+    seed += alphabet.charAt(index);
   }
   return seed;
 }

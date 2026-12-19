@@ -94,4 +94,11 @@ describe("randomSeed", () => {
     expect(first).toBe(second);
     expect(first).toHaveLength(8);
   });
+
+  it("uses distinct characters from the random source", () => {
+    const fractions = [0, 1, 2, 3, 4, 5, 6, 7].map((index) => index / 32);
+    let cursor = 0;
+    const seed = randomSeed(() => fractions[cursor++] ?? 0);
+    expect(seed).toBe("abcdefgh");
+  });
 });
