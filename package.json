@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "biome check ."
+    "check": "biome check .",
+    "verify": "pnpm check && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
     "react": "^19.3.1",

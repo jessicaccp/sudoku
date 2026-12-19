@@ -13,12 +13,11 @@ pnpm dev
 
 ## Checks
 
+`pnpm verify` runs the format check, typecheck, unit tests and production build.
+
 ```sh
-pnpm check
-pnpm typecheck
-pnpm test
+pnpm verify
 pnpm test:e2e
-pnpm build
 pnpm audit
 ```
 
@@ -31,4 +30,5 @@ pnpm audit
 
 ## Design and plan
 
-- `docs/specs/0001-mvp.md`: scope, architecture, accessibility, security and steps.
+- `docs/specs/0001-mvp.md`: scope, architecture, engineering standards, accessibility, security and
+  steps.
