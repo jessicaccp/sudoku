@@ -28,6 +28,7 @@ copy the rule elsewhere.
 - Never commit credentials, `.env` files, raw data or generated artifacts. Check `git status`
   before committing.
 - Prefer commas and periods in prose. Avoid em dashes in authored text.
+- In Markdown, keep each paragraph on one physical line. Break lines only for an intentional paragraph break or structural boundary (heading, list item, table row, code fence).
 
 Code rules (layering, naming, types, comments, trust boundaries, DRY) live in
 `docs/specs/0001-mvp.md#engineering-standards`. Product rules live in `docs/specs/0001-mvp.md`.
