@@ -39,7 +39,7 @@ A conflict is announced through the polite live region after a 300ms debounce an
 
 ## App shell and metadata
 
-- `public/icons/icon.svg` is the favicon and source for `icon-192.png` and `icon-512.png`; `public/icons/icon-maskable.svg` places the same board inside the safe zone for `icon-maskable-512.png`, and `apple-touch-icon.png` is the 180px touch icon. The icon reuses the theme palette (`#fcfcf9` surface, `#ffffff` raised, `#171b1f` given, `#535558` strong border, `#2063b0` accent) so the installed app matches the light theme.
+- `public/icons/icon.svg` is the favicon and source for `icon-192.png` and `icon-512.png`; `public/icons/icon-maskable.svg` holds the same mark inside the maskable safe zone for `icon-maskable-512.png`, and `apple-touch-icon.png` is the 180px touch icon. The mark is a 3 by 3 grid of `#fcfcf9` strokes on `#171b1f` with the central cell filled solid in `#2063b0`, reusing the theme ink, surface and accent tokens; it stays legible at 16px and inside the maskable safe zone.
 - The built `index.html` declares the web manifest (injected by the build), SVG favicon, Apple touch icon and Open Graph/Twitter metadata, with `og:url` and `og:image` pointing at the GitHub Pages path `https://jessicaccp.github.io/sudoku/`.
 - The generated service worker precaches the app shell, hashed assets, manifest and icons, serves `index.html` for navigations and claims clients on update. Registration runs after `window.load` in production only, and a failed registration leaves the online app unaffected. All URLs stay relative (`base: "./"`) so the same build works at a domain root or under `/sudoku/`.
 - Manifest `theme_color` and `background_color` use the light surface `#fcfcf9`; the runtime `theme-color` meta still follows the active theme.
