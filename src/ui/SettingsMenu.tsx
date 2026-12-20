@@ -1,4 +1,4 @@
-import { Settings } from "lucide-react";
+import { Download, Settings } from "lucide-react";
 import type { MessageKey } from "../i18n/en";
 import { LOCALES } from "../i18n/locale";
 import type { Settings as SettingsState } from "../storage/settings";
@@ -7,6 +7,7 @@ import { IconButton } from "./IconButton";
 import { LANGUAGE_NAME_KEYS, useLocale } from "./i18n/context";
 import { ICON_PROPS } from "./icon-props";
 import { useDisclosure } from "./use-disclosure";
+import type { InstallMode } from "./use-install-prompt";
 
 const AUTHOR = "jessicaccp";
 const REPOSITORY_URL = "https://github.com/jessicaccp/sudoku";
@@ -33,6 +34,8 @@ interface SettingsMenuProps {
   readonly onOpen: () => void;
   readonly onClose: () => void;
   readonly onSettingsChange: (changes: Partial<SettingsState>) => void;
+  readonly installMode: InstallMode;
+  readonly onInstall: () => void;
 }
 
 export function SettingsMenu({
@@ -41,6 +44,8 @@ export function SettingsMenu({
   onOpen,
   onClose,
   onSettingsChange,
+  installMode,
+  onInstall,
 }: SettingsMenuProps) {
   const { t, locale, setLocale } = useLocale();
   const { containerRef, triggerRef, panelId, headingId } = useDisclosure({
@@ -69,6 +74,18 @@ export function SettingsMenu({
         <h2 id={headingId} className="m-0 text-base leading-5 font-semibold">
           {t("settings.title")}
         </h2>
+
+        {installMode !== "unavailable" && (
+          <ControlButton
+            variant="soft"
+            padding="dense"
+            className="mt-3 w-full gap-2 text-sm"
+            onClick={onInstall}
+          >
+            <Download {...ICON_PROPS} />
+            {t("install.action")}
+          </ControlButton>
+        )}
 
         <fieldset className="m-0 mt-4 border-0 p-0">
           <legend className="mb-1 p-0 text-xs leading-4 font-semibold text-text-muted">

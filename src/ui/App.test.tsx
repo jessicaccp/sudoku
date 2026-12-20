@@ -1,6 +1,6 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { patternGrid } from "../../tests/fixtures/grid";
 import { createGame } from "../game/reducer";
 import { loadGame, saveGame } from "../storage/game";
@@ -212,6 +212,33 @@ describe("App", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("region", { name: "Configurações" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Configurações" })).toHaveFocus();
+  });
+
+  it("shows an install action when the browser offers installation", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const trigger = screen.getByRole("button", { name: "Settings" });
+    await user.click(trigger);
+    expect(screen.queryByRole("button", { name: "Install app" })).not.toBeInTheDocument();
+
+    const prompt = vi.fn().mockResolvedValue(undefined);
+    const event = new Event("beforeinstallprompt", { cancelable: true });
+    Object.assign(event, {
+      prompt,
+      userChoice: Promise.resolve({ outcome: "accepted", platform: "web" }),
+    });
+    act(() => {
+      window.dispatchEvent(event);
+    });
+    expect(event.defaultPrevented).toBe(true);
+
+    const install = screen.getByRole("button", { name: "Install app" });
+    await user.click(install);
+    expect(prompt).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "Install app" })).not.toBeInTheDocument();
+    });
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
 
   it("closes the settings panel on an outside press and when focus leaves", async () => {

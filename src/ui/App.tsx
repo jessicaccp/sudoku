@@ -18,6 +18,7 @@ import { ActionBar } from "./ActionBar";
 import { Board } from "./Board";
 import { ControlButton } from "./ControlButton";
 import { DigitPad } from "./DigitPad";
+import { InstallDialog } from "./InstallDialog";
 import { LocaleProvider, useLocale } from "./i18n/context";
 import { NewGameDialog } from "./NewGameDialog";
 import { ShortcutsDialog } from "./ShortcutsDialog";
@@ -26,6 +27,7 @@ import { ThemeProvider } from "./theme-context";
 import { useConflictAnnouncement } from "./use-conflict-announcement";
 import { useGameShortcuts } from "./use-game-shortcuts";
 import { useGameTimer } from "./use-game-timer";
+import { type InstallMode, useInstallPrompt } from "./use-install-prompt";
 import { useGamePersistence } from "./use-persisted-game";
 import { type GenerationStatus, usePuzzleGenerator } from "./use-puzzle-generator";
 import { WinPanel } from "./WinPanel";
@@ -114,6 +116,10 @@ interface GameViewProps {
   readonly onConfirmNewGame: () => void;
   readonly onCancelNewGame: () => void;
   readonly onRetry: () => void;
+  readonly installMode: InstallMode;
+  readonly onInstall: () => void;
+  readonly installHelpOpen: boolean;
+  readonly onCloseInstallHelp: () => void;
 }
 
 function GameView({
@@ -132,6 +138,10 @@ function GameView({
   onConfirmNewGame,
   onCancelNewGame,
   onRetry,
+  installMode,
+  onInstall,
+  installHelpOpen,
+  onCloseInstallHelp,
 }: GameViewProps) {
   const { t } = useLocale();
   const busy = generationStatus !== "idle";
@@ -220,6 +230,8 @@ function GameView({
           onSelectDifficulty={onRequestNewGame}
           settings={settings}
           onSettingsChange={onSettingsChange}
+          installMode={installMode}
+          onInstall={onInstall}
           onTogglePause={() => dispatch({ type: "togglePause" })}
         />
         <main className="game-main">
@@ -265,6 +277,7 @@ function GameView({
           onConfirm={onConfirmNewGame}
         />
       )}
+      {installHelpOpen && <InstallDialog onClose={onCloseInstallHelp} />}
     </div>
   );
 }
@@ -276,8 +289,18 @@ function GameScreen() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<TopBarPanel | null>(null);
   const [pendingDifficulty, setPendingDifficulty] = useState<Difficulty | null>(null);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const { mode: installMode, promptInstall } = useInstallPrompt();
   const openShortcuts = useCallback(() => setShortcutsOpen(true), []);
   const closeShortcuts = useCallback(() => setShortcutsOpen(false), []);
+  const closeInstallHelp = useCallback(() => setInstallHelpOpen(false), []);
+  const handleInstall = useCallback(() => {
+    if (installMode === "prompt") {
+      void promptInstall();
+    } else if (installMode === "instructions") {
+      setInstallHelpOpen(true);
+    }
+  }, [installMode, promptInstall]);
 
   const handlePuzzle = useCallback((puzzle: Puzzle) => {
     dispatch({
@@ -360,6 +383,10 @@ function GameScreen() {
           onConfirmNewGame={confirmNewGame}
           onCancelNewGame={cancelNewGame}
           onRetry={retry}
+          installMode={installMode}
+          onInstall={handleInstall}
+          installHelpOpen={installHelpOpen}
+          onCloseInstallHelp={closeInstallHelp}
         />
       ) : (
         <LoadingScreen status={generationStatus} onRetry={retry} />

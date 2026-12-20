@@ -8,6 +8,7 @@ import { useLocale } from "./i18n/context";
 import { ICON_PROPS } from "./icon-props";
 import { SettingsMenu } from "./SettingsMenu";
 import { ThemeToggle } from "./ThemeToggle";
+import type { InstallMode } from "./use-install-prompt";
 
 export type TopBarPanel = "difficulty" | "settings";
 
@@ -21,6 +22,8 @@ interface TopBarProps {
   readonly onSelectDifficulty: (difficulty: Difficulty) => void;
   readonly settings: SettingsState;
   readonly onSettingsChange: (changes: Partial<SettingsState>) => void;
+  readonly installMode: InstallMode;
+  readonly onInstall: () => void;
   readonly onTogglePause: () => void;
 }
 
@@ -34,6 +37,8 @@ export function TopBar({
   onSelectDifficulty,
   settings,
   onSettingsChange,
+  installMode,
+  onInstall,
   onTogglePause,
 }: TopBarProps) {
   const { t, formatTime } = useLocale();
@@ -75,6 +80,8 @@ export function TopBar({
               onOpen={() => onPanelChange("settings")}
               onClose={() => onPanelChange(null)}
               onSettingsChange={onSettingsChange}
+              installMode={installMode}
+              onInstall={onInstall}
             />
           </div>
         </div>

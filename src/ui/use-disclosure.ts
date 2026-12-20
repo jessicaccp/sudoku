@@ -16,14 +16,19 @@ export function useDisclosure({ open, onClose }: UseDisclosureOptions) {
     if (!open) {
       return;
     }
+    const isDialogTarget = (target: EventTarget | null) =>
+      target instanceof Element && target.closest("dialog") !== null;
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
+      if (isDialogTarget(target)) {
+        return;
+      }
       if (target instanceof Node && !containerRef.current?.contains(target)) {
         onClose();
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") {
+      if (event.key !== "Escape" || isDialogTarget(event.target)) {
         return;
       }
       event.preventDefault();
@@ -39,7 +44,8 @@ export function useDisclosure({ open, onClose }: UseDisclosureOptions) {
         event.target instanceof Node &&
         container.contains(event.target) &&
         next instanceof Node &&
-        !container.contains(next)
+        !container.contains(next) &&
+        !isDialogTarget(next)
       ) {
         onClose();
       }
