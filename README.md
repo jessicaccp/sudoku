@@ -41,6 +41,14 @@ Progress is saved in your browser. The current puzzle is also encoded in the URL
 
 The app runs entirely in your browser. It has no backend, accounts, ads or analytics, and it does not send your game to a server. Progress and settings are stored in your browser's local storage.
 
+## Generative AI disclosure
+
+The entire project was built with generative AI assistance: product research and specifications, architecture, Sudoku engine and generator, React UI, accessibility, i18n (English and Brazilian Portuguese), themes, persistence, Web Worker, PWA/offline support, icon, automated tests, CI and GitHub Pages deployment, documentation, README, screenshot, and license selection. All AI-assisted work was specifically requested and validated by the project author, and changes were checked with the project's formatting, type-checking, unit, end-to-end, and build checks.
+
+- **Tool:** pi coding agent (`@earendil-works/pi-coding-agent`) 1.7.0
+- **Model:** DeepSeek Flash (`deepseek/deepseek-flash`), provider DeepSeek, reasoning level high; provider alias with no separate snapshot version exposed
+- **Period:** 19 to 20 December 2026
+
 ## License
 
 Copyright (c) 2026 jessicaccp.
