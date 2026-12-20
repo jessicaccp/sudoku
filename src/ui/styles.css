@@ -168,11 +168,10 @@
     width: 100%;
     height: 100%;
     aspect-ratio: 1 / 1;
-    padding: 1px;
-    border: 0;
+    padding: 0;
+    border: 1px solid var(--border-strong);
     border-radius: 0.5rem;
     background-color: var(--border);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
     container-type: inline-size;
     overflow: hidden;
     /* Keeps cell stacking below board overlays so pause and win states mute every cell. */
@@ -489,11 +488,6 @@
   .shortcuts-dialog,
   .confirm-dialog {
     border: 1px solid CanvasText;
-  }
-
-  .sudoku-board {
-    padding: 0;
-    box-shadow: none;
   }
 
   .sudoku-body,

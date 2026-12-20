@@ -195,3 +195,29 @@ test("keeps the minimum display floor when the viewport is smaller", async ({ pa
   const shortHeight = await page.evaluate(() => document.documentElement.scrollHeight);
   expect(shortHeight).toBeGreaterThanOrEqual(400);
 });
+
+test("keeps a continuous 1px border around the rounded board", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("grid", { name: "Sudoku board" })).toBeVisible();
+  const border = await page.locator(".sudoku-board").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      top: style.borderTopWidth,
+      right: style.borderRightWidth,
+      bottom: style.borderBottomWidth,
+      left: style.borderLeftWidth,
+      style: style.borderTopStyle,
+      radius: style.borderTopLeftRadius,
+      shadow: style.boxShadow,
+    };
+  });
+  expect(border).toEqual({
+    top: "1px",
+    right: "1px",
+    bottom: "1px",
+    left: "1px",
+    style: "solid",
+    radius: "8px",
+    shadow: "none",
+  });
+});
