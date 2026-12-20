@@ -1,39 +1,50 @@
 # Sudoku
 
-Unlimited Sudoku puzzles in the browser, with a minimalist interface, light and dark themes, English and Brazilian Portuguese, and offline support. Built as a static site with no backend.
+[Play Sudoku](https://jessicaccp.github.io/sudoku/)
 
-## Development
+Unlimited Sudoku puzzles in the browser, with a minimalist interface, light and dark themes, English and Brazilian Portuguese, and offline support.
 
-Requires Node 22 and pnpm 11.
+![Sudoku game screen](docs/screenshot.png)
 
-```sh
-pnpm install
-pnpm dev
-```
+## Features
 
-## Checks
+- Endless puzzles in four difficulty levels: Easy, Medium, Hard and Expert.
+- Pencil notes, undo and redo, erase, pause, mistake tracking and timer.
+- Conflict detection plus optional peer, same-digit and automatic note cleanup highlights.
+- Light and dark themes.
+- English and Brazilian Portuguese.
+- Keyboard, mouse and touch controls.
+- Installable on supported browsers and playable offline.
+- No account, no ads, no tracking and no backend.
 
-- `pnpm format`: format files and apply safe lint fixes with Biome.
-- `pnpm verify`: Biome check, typecheck, unit tests and production build.
-- `pnpm test:e2e`: Playwright tests against the production build; install Chromium first with `pnpm exec playwright install chromium`.
-- `pnpm audit`: dependency security audit.
+## How to play
 
-Script definitions live in `package.json`; `pnpm audit` is built into pnpm.
+Open [the app](https://jessicaccp.github.io/sudoku/) and choose a difficulty from the top bar. Select a cell and enter a digit with the keypad or your keyboard. Use **Notes** (or `N`) to toggle pencil marks, **Pause** (or `P`) to pause the timer, and **Undo**, **Redo** or **Erase** to edit the board. The settings menu switches language and adjusts board highlights and pause behavior. Press `?` to see all keyboard shortcuts.
 
-## Continuous integration and deployment
+Progress is saved in your browser. The current puzzle is also encoded in the URL, so a bookmark or link reopens it later.
 
-Pushes and pull requests run `.github/workflows/ci.yml`: format and lint checks, typecheck, unit tests, production build, dependency audit and Playwright e2e. Pushes to `main` deploy the production build to GitHub Pages at `https://jessicaccp.github.io/sudoku/` after the checks job succeeds, using the `github-pages` environment.
+## Keyboard shortcuts
 
-The site is static with relative asset URLs and works from a domain root or a subpath. To reproduce the production build locally, run `pnpm build` and serve `dist/` with `pnpm preview`. GitHub Pages must be configured once with `Settings` → `Pages` → `Source` set to `GitHub Actions`; the workflow uses the `github-pages` environment and the `pages: write` and `id-token: write` permissions.
+| Key                    | Action                             |
+| ---------------------- | ---------------------------------- |
+| `1`-`9`                | Place a digit in the selected cell |
+| Arrow keys             | Move between cells                 |
+| `Backspace` / `Delete` | Erase the selected cell            |
+| `N`                    | Toggle notes mode                  |
+| `Ctrl/Cmd+Z`           | Undo                               |
+| `Shift+Ctrl/Cmd+Z`     | Redo                               |
+| `P`                    | Pause or resume the game           |
+| `?`                    | Show keyboard shortcuts            |
+| `Esc`                  | Close a dialog                     |
 
-## Security and privacy
+## Privacy
 
-Product constraints, Content-Security-Policy, trust boundaries and hosting limitations are specified in `docs/specs/0001-mvp.md#security-and-privacy`.
+The app runs entirely in your browser. It has no backend, accounts, ads or analytics, and it does not send your game to a server. Progress and settings are stored in your browser's local storage.
 
-## Documentation
+## License
 
-- `docs/PRINCIPLES.md`: entry point, document ownership map, dependency policy, verification and review protocol.
-- `docs/specs/0001-mvp.md`: product scope, architecture, engineering standards, UI and accessibility requirements, delivery steps.
-- `docs/DESIGN.md`: visual implementation choices and board states.
-- `docs/research/react-libraries.md`: library evaluation and recommendations.
-- `AGENTS.md`: entry index for coding sessions.
+Copyright (c) 2026 jessicaccp.
+
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). You are free to use, share and modify it for noncommercial purposes, as long as you keep the license and copyright notice. Commercial use is not permitted.
+
+Third-party components keep their own licenses: React and React Hotkeys Hook (MIT) and Lucide icons (ISC).
