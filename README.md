@@ -4,7 +4,9 @@
 
 Unlimited Sudoku puzzles in the browser, with a minimalist interface, light and dark themes, English and Brazilian Portuguese, and offline support.
 
-![Sudoku game screen](docs/screenshot.png)
+| Light                                                           | Dark                                                          |
+| --------------------------------------------------------------- | ------------------------------------------------------------- |
+| ![Sudoku game screen in light theme](docs/screenshot-light.png) | ![Sudoku game screen in dark theme](docs/screenshot-dark.png) |
 
 ## Features
 
@@ -14,12 +16,12 @@ Unlimited Sudoku puzzles in the browser, with a minimalist interface, light and 
 - Light and dark themes.
 - English and Brazilian Portuguese.
 - Keyboard, mouse and touch controls.
-- Installable on supported browsers and playable offline.
+- Installable as an app on supported browsers (use **Install app** in settings) and playable offline.
 - No account, no ads, no tracking and no backend.
 
 ## How to play
 
-Open [the app](https://jessicaccp.github.io/sudoku/) and choose a difficulty from the top bar. Select a cell and enter a digit with the keypad or your keyboard. Use **Notes** (or `N`) to toggle pencil marks, **Pause** (or `P`) to pause the timer, and **Undo**, **Redo** or **Erase** to edit the board. Clicking outside the game pauses it and clicking back on the game resumes it. The settings menu switches language and adjusts board highlights and pause behavior. Press `?` to see all keyboard shortcuts.
+Open [the app](https://jessicaccp.github.io/sudoku/) and choose a difficulty from the top bar. Select a cell and enter a digit with the keypad or your keyboard. Use **Notes** (or `N`) to toggle pencil marks, **Pause** (or `P`) to pause the timer, and **Undo**, **Redo** or **Erase** to edit the board. Clicking outside the game pauses it and clicking back on the game resumes it. The settings menu switches language, adjusts board highlights and pause behavior, and offers **Install app** where supported. Press `?` to see all keyboard shortcuts.
 
 Progress is saved in your browser. The current puzzle is also encoded in the URL, so a bookmark or link reopens it later.
 
@@ -43,7 +45,7 @@ The app runs entirely in your browser. It has no backend, accounts, ads or analy
 
 ## Generative AI disclosure
 
-The entire project was built with generative AI assistance: product research and specifications, architecture, Sudoku engine and generator, React UI, accessibility, i18n (English and Brazilian Portuguese), themes, persistence, Web Worker, PWA/offline support, icon, automated tests, CI and GitHub Pages deployment, documentation, README, screenshot, and license selection. All AI-assisted work was specifically requested and validated by the project author, and changes were checked with the project's formatting, type-checking, unit, end-to-end, and build checks.
+The entire project was built with generative AI assistance: product research and specifications, architecture, Sudoku engine and generator, React UI, accessibility, i18n (English and Brazilian Portuguese), themes, persistence, Web Worker, PWA/offline support, icon, automated tests, CI and GitHub Pages deployment, documentation, README, screenshots, and license selection. All AI-assisted work was specifically requested and validated by the project author, and changes were checked with the project's formatting, type-checking, unit, end-to-end, and build checks.
 
 - **Tool:** pi coding agent (`@earendil-works/pi-coding-agent`) 1.7.0
 - **Model:** DeepSeek Flash (`deepseek/deepseek-flash`), provider DeepSeek, reasoning level high; provider alias with no separate snapshot version exposed
