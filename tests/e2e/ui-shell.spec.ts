@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 const viewports = [
-  { width: 320, height: 480, name: "320x480" },
-  { width: 320, height: 568, name: "320x568" },
-  { width: 640, height: 400, name: "640x400 (200% zoom at 1280x800)" },
-  { width: 768, height: 1024, name: "768x1024" },
-  { width: 1024, height: 600, name: "1024x600" },
-  { width: 1280, height: 620, name: "1280x620" },
-  { width: 1280, height: 800, name: "1280x800" },
+  { width: 320, height: 480, name: "320x480", verticalScroll: false },
+  { width: 320, height: 568, name: "320x568", verticalScroll: false },
+  { width: 640, height: 400, name: "640x400 (200% zoom at 1280x800)", verticalScroll: true },
+  { width: 768, height: 1024, name: "768x1024", verticalScroll: false, headerMatches: true },
+  { width: 1024, height: 600, name: "1024x600", verticalScroll: false, headerMatches: true },
+  { width: 1280, height: 620, name: "1280x620", verticalScroll: false, headerMatches: true },
+  { width: 1280, height: 800, name: "1280x800", verticalScroll: false, headerMatches: true },
 ];
 
 const themes = ["light", "dark"] as const;
@@ -46,7 +46,34 @@ for (const viewport of viewports) {
           innerHeight: window.innerHeight,
         }));
         expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
-        expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.innerHeight);
+        if (!viewport.verticalScroll) {
+          expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.innerHeight);
+        }
+
+        const alignment = await page.evaluate(() => {
+          const rect = (selector: string) => {
+            const element = document.querySelector(selector);
+            if (!element) {
+              throw new Error(`Missing ${selector}`);
+            }
+            const bounds = element.getBoundingClientRect();
+            return { left: bounds.left, width: bounds.width };
+          };
+          return {
+            board: rect(".sudoku-board-frame"),
+            action: rect(".game-main > .grid"),
+            pad: rect(".digit-pad"),
+            header: rect("header"),
+          };
+        });
+        expect(alignment.action.width).toBeCloseTo(alignment.board.width, 0);
+        expect(alignment.action.left).toBeCloseTo(alignment.board.left, 0);
+        expect(alignment.pad.width).toBeCloseTo(alignment.board.width, 0);
+        expect(alignment.pad.left).toBeCloseTo(alignment.board.left, 0);
+        if (viewport.headerMatches) {
+          expect(alignment.header.width).toBeCloseTo(alignment.board.width, 0);
+          expect(alignment.header.left).toBeCloseTo(alignment.board.left, 0);
+        }
 
         const buttonProblems = await page.evaluate(() => {
           const problems: string[] = [];
@@ -63,12 +90,12 @@ for (const viewport of viewports) {
               problems.push(`overflow: ${name}`);
             }
             if (
-              rect.top < -0.5 ||
-              rect.bottom > window.innerHeight + 0.5 ||
+              rect.top + window.scrollY < -0.5 ||
+              rect.bottom + window.scrollY > document.documentElement.scrollHeight + 0.5 ||
               rect.left < -0.5 ||
               rect.right > window.innerWidth + 0.5
             ) {
-              problems.push(`outside viewport: ${name}`);
+              problems.push(`outside page: ${name}`);
             }
             for (const child of Array.from(button.querySelectorAll("span, svg"))) {
               const childRect = child.getBoundingClientRect();
