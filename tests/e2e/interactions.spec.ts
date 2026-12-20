@@ -74,6 +74,38 @@ test("handles pointer, touch, keyboard, notes and digit pad interactions", async
   await expect(selected).toBeFocused();
 });
 
+test("pauses when clicking outside the game and resumes when clicking the game", async ({
+  page,
+}, testInfo) => {
+  const touch = testInfo.project.name === "mobile";
+  await page.goto("/");
+  const board = page.getByRole("grid", { name: "Sudoku board" });
+  const boardBox = await board.boundingBox();
+  const viewport = page.viewportSize();
+  if (!boardBox || !viewport) {
+    throw new Error("Missing board box or viewport");
+  }
+  const click = async (x: number, y: number) => {
+    if (touch) {
+      await page.touchscreen.tap(x, y);
+    } else {
+      await page.mouse.click(x, y);
+    }
+  };
+
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByText("Paused")).toBeVisible();
+  await click(boardBox.x + boardBox.width / 2, boardBox.y + boardBox.height / 2);
+  await expect(page.getByText("Paused")).toHaveCount(0);
+
+  if (!touch) {
+    await click(1, viewport.height / 2);
+    await expect(page.getByText("Paused")).toBeVisible();
+    await click(boardBox.x + boardBox.width / 2, boardBox.y + boardBox.height / 2);
+    await expect(page.getByText("Paused")).toHaveCount(0);
+  }
+});
+
 test("keeps a tooltip visible while the pointer moves over it", async ({ page }) => {
   await page.goto("/");
   const pause = page.getByRole("button", { name: "Pause" });

@@ -19,7 +19,7 @@ Unlimited Sudoku puzzles in the browser, with a minimalist interface, light and 
 
 ## How to play
 
-Open [the app](https://jessicaccp.github.io/sudoku/) and choose a difficulty from the top bar. Select a cell and enter a digit with the keypad or your keyboard. Use **Notes** (or `N`) to toggle pencil marks, **Pause** (or `P`) to pause the timer, and **Undo**, **Redo** or **Erase** to edit the board. The settings menu switches language and adjusts board highlights and pause behavior. Press `?` to see all keyboard shortcuts.
+Open [the app](https://jessicaccp.github.io/sudoku/) and choose a difficulty from the top bar. Select a cell and enter a digit with the keypad or your keyboard. Use **Notes** (or `N`) to toggle pencil marks, **Pause** (or `P`) to pause the timer, and **Undo**, **Redo** or **Erase** to edit the board. Clicking outside the game pauses it and clicking back on the game resumes it. The settings menu switches language and adjusts board highlights and pause behavior. Press `?` to see all keyboard shortcuts.
 
 Progress is saved in your browser. The current puzzle is also encoded in the URL, so a bookmark or link reopens it later.
 

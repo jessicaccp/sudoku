@@ -1,4 +1,12 @@
-import { type Dispatch, type ReactNode, useCallback, useEffect, useReducer, useState } from "react";
+import {
+  type Dispatch,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { randomSeed } from "../domain/generator";
 import type { Difficulty, Digit, Puzzle } from "../domain/types";
 import { createGame, gameReducer } from "../game/reducer";
@@ -128,6 +136,37 @@ function GameView({
   const { t } = useLocale();
   const busy = generationStatus !== "idle";
   const controlsDisabled = state.status !== "playing" || busy;
+  const gameRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) {
+        return;
+      }
+      if (target instanceof Element && target.closest("dialog")) {
+        return;
+      }
+      const game = gameRef.current;
+      if (!game) {
+        return;
+      }
+      if (!game.contains(target)) {
+        dispatch({ type: "pause" });
+        return;
+      }
+      const handlesOwnClick =
+        target instanceof Element &&
+        target.closest(
+          "button:not(:disabled), a, input:not(:disabled), select, textarea, label, summary, section",
+        );
+      if (state.status === "paused" && !handlesOwnClick) {
+        dispatch({ type: "togglePause" });
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    return () => document.removeEventListener("pointerdown", handlePointerDown, true);
+  }, [state.status, dispatch]);
 
   useGameShortcuts({
     state,
@@ -170,7 +209,7 @@ function GameView({
 
   return (
     <div className="game-shell">
-      <div className="game-column">
+      <div ref={gameRef} className="game-column">
         <TopBar
           difficulty={state.difficulty}
           elapsedMs={state.elapsedMs}

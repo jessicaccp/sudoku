@@ -71,6 +71,25 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: "Erase" })).toBeEnabled();
   });
 
+  it("pauses on clicks outside the game and resumes on clicks inside", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    expect(screen.getByText("Paused")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Resume" }));
+    expect(screen.queryByText("Paused")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("main"));
+    expect(screen.queryByText("Paused")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    expect(screen.getByText("Paused")).toBeInTheDocument();
+    await user.click(screen.getByRole("main"));
+    expect(screen.queryByText("Paused")).not.toBeInTheDocument();
+
+    await user.click(document.body);
+    expect(screen.getByText("Paused")).toBeInTheDocument();
+  });
+
   it("supports keyboard placement, notes, erase, undo, redo and pause", async () => {
     const user = userEvent.setup();
     render(<App />);
