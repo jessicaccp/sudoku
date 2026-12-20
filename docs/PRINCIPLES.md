@@ -79,7 +79,7 @@ Review outcomes:
 - Fix blocking findings before committing. Do not proceed with known correctness, security, accessibility, data-loss or rule violations.
 - Record accepted non-blocking findings as tracked follow-ups in the project notes or an issue, with the reason they are accepted. Never hide them.
 - Present the review summary and verification evidence when reporting the change. Include the commands run and any browser checks performed.
-- This protocol is a project convention. CI enforcement is planned in step 10 of the spec. Until CI exists, the local gates and the review reported with each change are the enforcement, and the review applies to every change, including changes written in a hurry or late in a milestone.
+- This protocol is a project convention. `.github/workflows/ci.yml` runs the automated verification commands on pushes and pull requests, and deploys to GitHub Pages after the checks job passes on `main`. Local gates and the review reported with each change remain part of the process, including for changes written in a hurry or late in a milestone.
 
 ## Commit hygiene
 
