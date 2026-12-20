@@ -56,7 +56,7 @@ export function DifficultyMenu({
           <button
             key={option}
             type="button"
-            className="flex min-h-11 w-full cursor-pointer touch-manipulation items-center justify-between gap-3 rounded-md px-2 text-left text-sm font-medium text-text hover:bg-surface-muted"
+            className="flex min-h-9 w-full cursor-pointer touch-manipulation items-center justify-between gap-2 rounded-md px-2 text-left text-sm font-medium text-text hover:bg-surface-muted"
             aria-current={option === difficulty ? "true" : undefined}
             onClick={() => {
               triggerRef.current?.focus();
