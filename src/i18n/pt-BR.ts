@@ -23,6 +23,8 @@ export const ptBR: Messages = {
   "settings.highlightSameDigit": "Destacar mesmo dígito",
   "settings.autoCleanNotes": "Limpar notas dos pares automaticamente",
   "settings.pauseOnBlur": "Pausar ao perder foco da aba",
+  "settings.credit": "Feito por {author}",
+  "settings.githubLink": "Projeto no GitHub",
   "generation.loading": "Gerando puzzle",
   "generation.failed": "Não foi possível gerar o puzzle.",
   "generation.retry": "Tentar novamente",

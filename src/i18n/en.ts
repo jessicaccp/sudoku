@@ -21,6 +21,8 @@ export const en = {
   "settings.highlightSameDigit": "Highlight same digit",
   "settings.autoCleanNotes": "Clean peer notes automatically",
   "settings.pauseOnBlur": "Pause when the tab loses focus",
+  "settings.credit": "Made by {author}",
+  "settings.githubLink": "Project on GitHub",
   "generation.loading": "Generating puzzle",
   "generation.failed": "Could not generate the puzzle.",
   "generation.retry": "Try again",

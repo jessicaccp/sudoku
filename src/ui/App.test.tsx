@@ -161,6 +161,13 @@ describe("App", () => {
     const panel = screen.getByRole("region", { name: "Settings" });
     expect(panel).toBeVisible();
 
+    expect(within(panel).getByText("Made by jessicaccp")).toBeInTheDocument();
+    const creditLink = within(panel).getByRole("link", { name: "Project on GitHub" });
+    expect(creditLink).toHaveAttribute("href", "https://github.com/jessicaccp/sudoku");
+    expect(creditLink).toHaveAttribute("target", "_blank");
+    expect(creditLink).toHaveAttribute("rel", "noopener noreferrer");
+    expect(panel.lastElementChild).toContainElement(creditLink);
+
     const highlightPeers = within(panel).getByRole("checkbox", { name: "Highlight peers" });
     expect(highlightPeers).toBeChecked();
     await user.click(highlightPeers);
@@ -169,6 +176,12 @@ describe("App", () => {
 
     await user.click(within(panel).getByRole("button", { name: "Português" }));
     expect(loadSettings().language).toBe("pt-BR");
+    const localizedPanel = screen.getByRole("region", { name: "Configurações" });
+    expect(within(localizedPanel).getByText("Feito por jessicaccp")).toBeInTheDocument();
+    expect(within(localizedPanel).getByRole("link", { name: "Projeto no GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/jessicaccp/sudoku",
+    );
     expect(screen.getByRole("button", { name: "Configurações" })).toHaveAttribute(
       "aria-expanded",
       "true",
@@ -197,7 +210,7 @@ describe("App", () => {
     expect(within(panel).getByRole("button", { name: "English" })).toHaveFocus();
     expect(trigger).toHaveAttribute("aria-expanded", "true");
 
-    for (let step = 0; step < 6; step += 1) {
+    for (let step = 0; step < 7; step += 1) {
       await user.tab();
     }
     expect(trigger).toHaveAttribute("aria-expanded", "false");

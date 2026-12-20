@@ -8,6 +8,9 @@ import { LANGUAGE_NAME_KEYS, useLocale } from "./i18n/context";
 import { ICON_PROPS } from "./icon-props";
 import { useDisclosure } from "./use-disclosure";
 
+const AUTHOR = "jessicaccp";
+const REPOSITORY_URL = "https://github.com/jessicaccp/sudoku";
+
 const OPTION_KEYS = [
   "highlightPeers",
   "highlightSameDigit",
@@ -61,14 +64,14 @@ export function SettingsMenu({
         id={panelId}
         hidden={!open}
         aria-labelledby={headingId}
-        className="settings-panel absolute right-0 top-full z-20 mt-1 flex max-h-[calc(100dvh-4rem)] w-[min(18rem,calc(100vw-1rem))] flex-col gap-2 overflow-auto rounded-lg bg-surface-raised p-3 shadow-xl"
+        className="settings-panel absolute right-0 top-full z-20 mt-1 flex max-h-[calc(100dvh-4rem)] w-[min(18rem,calc(100vw-1rem))] flex-col overflow-auto rounded-lg bg-surface-raised p-2 shadow-xl"
       >
-        <h2 id={headingId} className="m-0 text-base font-semibold">
+        <h2 id={headingId} className="m-0 text-base leading-5 font-semibold">
           {t("settings.title")}
         </h2>
 
-        <fieldset className="m-0 border-0 p-0">
-          <legend className="mb-0.5 p-0 text-sm font-semibold text-text-muted">
+        <fieldset className="m-0 mt-4 border-0 p-0">
+          <legend className="mb-1 p-0 text-xs leading-4 font-semibold text-text-muted">
             {t("language.label")}
           </legend>
           <div className="flex gap-1">
@@ -76,7 +79,7 @@ export function SettingsMenu({
               <ControlButton
                 key={option}
                 variant="ghost"
-                padding="compact"
+                padding="dense"
                 className="flex-1 text-sm"
                 aria-pressed={locale === option}
                 onClick={() => setLocale(option)}
@@ -87,14 +90,14 @@ export function SettingsMenu({
           </div>
         </fieldset>
 
-        <fieldset className="m-0 flex flex-col gap-0 border-0 p-0">
-          <legend className="mb-0.5 p-0 text-sm font-semibold text-text-muted">
+        <fieldset className="m-0 mt-5 flex flex-col border-0 p-0">
+          <legend className="mb-1 p-0 text-xs leading-4 font-semibold text-text-muted">
             {t("settings.options")}
           </legend>
           {OPTION_KEYS.map((option) => (
             <label
               key={option}
-              className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm hover:text-accent"
+              className="flex min-h-9 cursor-pointer items-center justify-between gap-2 text-sm leading-[1.125rem] hover:text-accent"
             >
               <span>{t(OPTION_MESSAGES[option])}</span>
               <input
@@ -109,6 +112,18 @@ export function SettingsMenu({
             </label>
           ))}
         </fieldset>
+
+        <footer className="mt-3 flex items-center justify-between gap-2 text-xs leading-4 text-text-muted">
+          <span>{t("settings.credit", { author: AUTHOR })}</span>
+          <a
+            href={REPOSITORY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-9 items-center underline underline-offset-2 hover:text-accent"
+          >
+            {t("settings.githubLink")}
+          </a>
+        </footer>
       </section>
     </div>
   );

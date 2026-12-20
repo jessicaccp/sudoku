@@ -357,9 +357,9 @@
     display: inline-flex;
     flex: none;
     align-items: center;
-    width: 2.75rem;
-    height: 1.5rem;
-    padding: 0.1875rem;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 0.125rem;
     border: 1px solid var(--border-strong);
     border-radius: 9999px;
     background-color: var(--surface-muted);
@@ -369,8 +369,8 @@
   }
 
   .switch-knob {
-    width: 1rem;
-    height: 1rem;
+    width: 0.875rem;
+    height: 0.875rem;
     border-radius: 9999px;
     background-color: var(--surface-raised);
     box-shadow: 0 0 0 1px var(--border-strong);
@@ -383,7 +383,7 @@
   }
 
   .switch-input:checked + .switch-track .switch-knob {
-    transform: translateX(1.25rem);
+    transform: translateX(1rem);
     box-shadow: none;
   }
 

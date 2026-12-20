@@ -234,6 +234,9 @@ test("completes a keyboard-only run-through", async ({ page }) => {
     localized.getByRole("checkbox", { name: "Pausar ao perder foco da aba" }),
   ).toBeFocused();
 
+  await page.keyboard.press("Tab");
+  await expect(localized.getByRole("link", { name: "Projeto no GitHub" })).toBeFocused();
+
   await page.keyboard.press("Escape");
   await expect(localized).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Configurações" })).toBeFocused();
