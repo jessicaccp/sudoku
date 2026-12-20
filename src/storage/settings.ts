@@ -3,7 +3,7 @@ import { resolveStorage } from "./local-storage";
 
 export const SETTINGS_KEY = "sudoku.settings.v1";
 
-export const THEME_PREFERENCES = ["system", "light", "dark"] as const;
+export const THEME_PREFERENCES = ["light", "dark"] as const;
 
 export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
@@ -18,7 +18,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   language: null,
-  theme: "system",
+  theme: "light",
   highlightPeers: true,
   highlightSameDigit: true,
   autoCleanNotes: true,

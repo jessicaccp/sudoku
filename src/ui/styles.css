@@ -69,12 +69,12 @@
 
 @layer components {
   .game-shell {
-    --shell-space: clamp(0.25rem, 1.5dvh, 0.75rem);
+    --shell-space: clamp(0.25rem, 1.5dvh, 0.5rem);
     --board-min: 14.75rem;
     --header-height: 2.75rem;
     --action-height: 2.75rem;
     --pad-height: 5.75rem;
-    /* Header, two main gaps and both shell paddings take five shell-space steps; slack absorbs rounding. */
+    /* Header, two main gaps, the column gap and both paddings take five shell-space steps; slack absorbs rounding. */
     --play-width: min(
       100%,
       35rem,
@@ -98,7 +98,7 @@
     min-width: 20rem;
     height: 100dvh;
     min-height: 25rem;
-    padding: var(--shell-space) 0.5rem;
+    padding: var(--shell-space) 0.25rem;
   }
 
   .game-column {
@@ -205,6 +205,19 @@
     touch-action: manipulation;
     user-select: none;
     transition: background-color 140ms ease;
+  }
+
+  .sudoku-cell::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background-color: transparent;
+    pointer-events: none;
+    transition: background-color 140ms ease;
+  }
+
+  .sudoku-cell:hover::after {
+    background-color: color-mix(in oklab, var(--text) 9%, transparent);
   }
 
   .sudoku-cell:focus-visible {
@@ -439,6 +452,11 @@
 }
 
 @media (forced-colors: active) {
+  .settings-panel,
+  .difficulty-panel {
+    border: 1px solid CanvasText;
+  }
+
   .cell-peer {
     outline: 1px dotted CanvasText;
     outline-offset: -3px;

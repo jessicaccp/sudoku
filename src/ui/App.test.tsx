@@ -146,9 +146,15 @@ describe("App", () => {
     expect(firstCell).toHaveFocus();
   });
 
-  it("opens the settings panel, saves options, and switches language and theme", async () => {
+  it("toggles the theme and saves settings while switching language", async () => {
     const user = userEvent.setup();
     render(<App />);
+    const themeToggle = screen.getByRole("button", { name: "Switch to dark theme" });
+    await user.click(themeToggle);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(loadSettings().theme).toBe("dark");
+    expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeInTheDocument();
+
     const trigger = screen.getByRole("button", { name: "Settings" });
     await user.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -161,11 +167,7 @@ describe("App", () => {
     expect(highlightPeers).not.toBeChecked();
     expect(loadSettings().highlightPeers).toBe(false);
 
-    await user.selectOptions(within(panel).getByLabelText("Theme"), "dark");
-    expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(loadSettings().theme).toBe("dark");
-
-    await user.selectOptions(within(panel).getByLabelText("Language"), "pt-BR");
+    await user.click(within(panel).getByRole("button", { name: "Português" }));
     expect(loadSettings().language).toBe("pt-BR");
     expect(screen.getByRole("button", { name: "Configurações" })).toHaveAttribute(
       "aria-expanded",
@@ -192,7 +194,7 @@ describe("App", () => {
     await user.click(trigger);
     const panel = screen.getByRole("region", { name: "Settings" });
     await user.tab();
-    expect(within(panel).getByLabelText("Language")).toHaveFocus();
+    expect(within(panel).getByRole("button", { name: "English" })).toHaveFocus();
     expect(trigger).toHaveAttribute("aria-expanded", "true");
 
     for (let step = 0; step < 6; step += 1) {

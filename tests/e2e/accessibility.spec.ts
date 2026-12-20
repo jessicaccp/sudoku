@@ -154,6 +154,8 @@ test("completes a keyboard-only run-through", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Pause" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeFocused();
+  await page.keyboard.press("Tab");
   const settingsTrigger = page.getByRole("button", { name: "Settings" });
   await expect(settingsTrigger).toBeFocused();
   await page.keyboard.press("Tab");
@@ -207,18 +209,13 @@ test("completes a keyboard-only run-through", async ({ page }) => {
   await expect(settings).toBeVisible();
 
   await page.keyboard.press("Tab");
-  const language = settings.getByLabel("Language");
-  await expect(language).toBeFocused();
-  await page.keyboard.press("ArrowDown");
+  await expect(settings.getByRole("button", { name: "English" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(settings.getByRole("button", { name: "Português" })).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   const localized = page.getByRole("region", { name: "Configurações" });
   await expect(localized).toBeVisible();
-
-  await page.keyboard.press("Tab");
-  const theme = localized.getByLabel("Tema");
-  await expect(theme).toBeFocused();
-  await page.keyboard.press("ArrowDown");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   await page.keyboard.press("Tab");
   const highlightPeers = localized.getByRole("checkbox", { name: "Destacar pares" });
@@ -240,6 +237,12 @@ test("completes a keyboard-only run-through", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(localized).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Configurações" })).toBeFocused();
+
+  const themeToggle = page.getByRole("button", { name: "Mudar para tema escuro" });
+  await themeToggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Mudar para tema claro" })).toBeFocused();
 });
 
 test("keeps borders and focus visible in forced-colors mode", async ({ page }) => {
@@ -247,6 +250,7 @@ test("keeps borders and focus visible in forced-colors mode", async ({ page }) =
   await openWithSettings(page, "light", "en");
   await expect(page.getByRole("grid", { name: "Sudoku board" })).toBeVisible();
 
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");

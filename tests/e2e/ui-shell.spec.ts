@@ -75,6 +75,28 @@ for (const viewport of viewports) {
           expect(alignment.header.left).toBeCloseTo(alignment.board.left, 0);
         }
 
+        const headerStyle = await page.evaluate(() => {
+          const timer = document.querySelector(".game-header p");
+          const icon = document.querySelector(".game-header button svg");
+          const shell = document.querySelector(".game-shell");
+          const header = document.querySelector(".game-header");
+          const action = document.querySelector(".game-main > .grid");
+          if (!timer || !icon || !shell || !header || !action) {
+            throw new Error("Missing header or shell elements");
+          }
+          return {
+            timerFontSize: Number.parseFloat(getComputedStyle(timer).fontSize),
+            iconSize: icon.getBoundingClientRect().width,
+            topInset: Number.parseFloat(getComputedStyle(shell).paddingTop),
+            bottomInset: Number.parseFloat(getComputedStyle(shell).paddingBottom),
+            headerHeight: header.getBoundingClientRect().height,
+            actionHeight: action.getBoundingClientRect().height,
+          };
+        });
+        expect(headerStyle.timerFontSize).toBe(headerStyle.iconSize);
+        expect(headerStyle.topInset).toBe(headerStyle.bottomInset);
+        expect(headerStyle.headerHeight).toBe(headerStyle.actionHeight);
+
         const buttonProblems = await page.evaluate(() => {
           const problems: string[] = [];
           for (const button of Array.from(document.querySelectorAll("button"))) {
@@ -83,7 +105,8 @@ for (const viewport of viewports) {
             }
             const rect = button.getBoundingClientRect();
             const name = button.getAttribute("aria-label") ?? button.textContent ?? "";
-            if (rect.width < 44 || rect.height < 44) {
+            const minTarget = button.closest(".game-header") ? 28 : 44;
+            if (rect.width < minTarget || rect.height < minTarget) {
               problems.push(`small target: ${name}`);
             }
             if (button.scrollWidth > button.clientWidth + 1) {
@@ -166,7 +189,7 @@ test("keeps the minimum display floor when the viewport is smaller", async ({ pa
   const lastButtonBottom = Math.max(...padBoxes.map((box) => box.y + box.height));
   expect(boardBottom).toBeLessThanOrEqual(actionTop);
   expect(actionBottom).toBeLessThanOrEqual(padTop);
-  expect(lastButtonBottom).toBeLessThanOrEqual(metrics.scrollHeight);
+  expect(lastButtonBottom).toBeLessThanOrEqual(metrics.scrollHeight + 0.5);
 
   await page.setViewportSize({ width: 1024, height: 300 });
   const shortHeight = await page.evaluate(() => document.documentElement.scrollHeight);

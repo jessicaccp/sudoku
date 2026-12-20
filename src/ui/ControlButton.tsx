@@ -1,20 +1,22 @@
 import type { ComponentProps } from "react";
 
-export type ControlButtonVariant = "solid" | "ghost" | "soft";
-export type ControlButtonPadding = "regular" | "compact";
+export type ControlButtonVariant = "solid" | "ghost" | "soft" | "bare";
+export type ControlButtonPadding = "regular" | "compact" | "none";
 
 const BASE_CLASSES =
-  "inline-flex min-h-11 min-w-11 touch-manipulation items-center justify-center rounded-md border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:border-accent aria-pressed:bg-accent-soft";
+  "inline-flex cursor-pointer touch-manipulation items-center justify-center rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-accent-soft aria-pressed:text-accent";
 
 const VARIANT_CLASSES: Record<ControlButtonVariant, string> = {
-  solid: "border-border bg-surface-raised text-text hover:bg-surface-muted",
-  ghost: "border-transparent bg-transparent text-text-muted hover:bg-surface-muted hover:text-text",
-  soft: "border-transparent bg-surface-muted text-text hover:bg-surface-raised",
+  solid: "bg-surface-raised text-text hover:bg-surface-muted hover:text-accent",
+  ghost: "bg-transparent text-text-muted hover:bg-surface-muted hover:text-text",
+  soft: "bg-surface-muted text-text hover:bg-surface-raised hover:text-accent",
+  bare: "bg-transparent text-text-muted enabled:hover:bg-surface-muted enabled:hover:text-text",
 };
 
 const PADDING_CLASSES: Record<ControlButtonPadding, string> = {
-  regular: "px-2",
-  compact: "px-1 sm:px-2",
+  regular: "min-h-11 min-w-11 px-2",
+  compact: "min-h-11 min-w-11 px-1 sm:px-2",
+  none: "p-0",
 };
 
 interface ControlButtonProps extends ComponentProps<"button"> {

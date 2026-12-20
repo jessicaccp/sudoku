@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { loadSettings, type ThemePreference, updateSettings } from "../storage/settings";
-import { applyTheme, getSystemPrefersDark, type ResolvedTheme, resolveTheme } from "./theme";
+import { applyTheme, type ResolvedTheme } from "./theme";
 
 interface ThemeContextValue {
   readonly preference: ThemePreference;
@@ -20,27 +20,11 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() => loadSettings().theme);
-  const [systemDark, setSystemDark] = useState<boolean>(() => getSystemPrefersDark());
-  const resolved = resolveTheme(preference, systemDark);
+  const resolved: ResolvedTheme = preference;
 
   useEffect(() => {
     applyTheme(resolved);
   }, [resolved]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return;
-    }
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    setSystemDark(media.matches);
-    const onChange = (event: MediaQueryListEvent) => {
-      setSystemDark(event.matches);
-    };
-    media.addEventListener("change", onChange);
-    return () => {
-      media.removeEventListener("change", onChange);
-    };
-  }, []);
 
   const setPreference = useCallback((next: ThemePreference) => {
     setPreferenceState(next);

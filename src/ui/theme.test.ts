@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { applyTheme, getSystemPrefersDark, resolveTheme, THEME_COLORS } from "./theme";
+import { applyTheme, THEME_COLORS } from "./theme";
 
 function themeMeta(): HTMLMetaElement {
   const meta = document.createElement("meta");
@@ -14,18 +14,6 @@ afterEach(() => {
   }
   delete document.documentElement.dataset.theme;
   document.documentElement.removeAttribute("style");
-});
-
-describe("resolveTheme", () => {
-  it("follows the explicit preference when given", () => {
-    expect(resolveTheme("light", true)).toBe("light");
-    expect(resolveTheme("dark", false)).toBe("dark");
-  });
-
-  it("follows the system preference when set to system", () => {
-    expect(resolveTheme("system", false)).toBe("light");
-    expect(resolveTheme("system", true)).toBe("dark");
-  });
 });
 
 describe("applyTheme", () => {
@@ -48,11 +36,5 @@ describe("applyTheme", () => {
     const meta = document.querySelector('meta[name="theme-color"]');
     expect(meta).not.toBeNull();
     expect(meta?.getAttribute("content")).toBe(THEME_COLORS.dark);
-  });
-});
-
-describe("getSystemPrefersDark", () => {
-  it("returns false when matchMedia is unavailable", () => {
-    expect(getSystemPrefersDark()).toBe(false);
   });
 });

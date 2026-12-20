@@ -2,9 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import script from "../../public/theme-init.js?raw";
 import { LOCALES } from "../i18n/locale";
 import { SETTINGS_KEY, THEME_PREFERENCES } from "../storage/settings";
-import { resolveTheme, THEME_COLORS } from "./theme";
+import { THEME_COLORS } from "./theme";
 
-const originalMatchMedia = window.matchMedia;
 const originalLanguages = Object.getOwnPropertyDescriptor(window.navigator, "languages");
 
 function setLanguages(languages: readonly string[]): void {
@@ -12,13 +11,6 @@ function setLanguages(languages: readonly string[]): void {
     configurable: true,
     value: languages,
   });
-}
-
-function setSystemDark(matches: boolean): void {
-  window.matchMedia = ((query: string) => ({
-    media: query,
-    matches,
-  })) as unknown as typeof window.matchMedia;
 }
 
 function themeColor(): HTMLMetaElement {
@@ -36,7 +28,6 @@ function runThemeInit(): void {
 beforeEach(() => {
   localStorage.clear();
   setLanguages(["en-US", "en"]);
-  setSystemDark(false);
   document.documentElement.removeAttribute("data-theme");
   document.documentElement.removeAttribute("lang");
   for (const node of document.head.querySelectorAll('meta[name="theme-color"]')) {
@@ -47,7 +38,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  window.matchMedia = originalMatchMedia;
   if (originalLanguages) {
     Object.defineProperty(window.navigator, "languages", originalLanguages);
   } else {
@@ -70,9 +60,8 @@ describe("pre-paint theme initialization", () => {
     );
   });
 
-  it("uses saved settings and the system color scheme before first paint", () => {
-    setSystemDark(true);
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ language: "pt-BR", theme: "system" }));
+  it("uses saved settings before first paint", () => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ language: "pt-BR", theme: "dark" }));
     setLanguages(["en-US"]);
     runThemeInit();
     expect(document.documentElement.dataset.theme).toBe("dark");
@@ -82,9 +71,8 @@ describe("pre-paint theme initialization", () => {
     );
   });
 
-  it("lets an explicit theme win over the system preference", () => {
-    setSystemDark(true);
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ theme: "light" }));
+  it("ignores a legacy system theme value and falls back to light", () => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ theme: "system" }));
     runThemeInit();
     expect(document.documentElement.dataset.theme).toBe("light");
   });
@@ -106,11 +94,10 @@ describe("pre-paint theme initialization", () => {
   });
 
   it("ignores malformed or unreadable stored settings", () => {
-    setSystemDark(true);
     setLanguages(["pt-BR"]);
     localStorage.setItem(SETTINGS_KEY, "{");
     runThemeInit();
-    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.theme).toBe("light");
     expect(document.documentElement.lang).toBe("pt-BR");
 
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
@@ -119,7 +106,7 @@ describe("pre-paint theme initialization", () => {
     document.documentElement.removeAttribute("data-theme");
     document.documentElement.removeAttribute("lang");
     runThemeInit();
-    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.theme).toBe("light");
     expect(document.documentElement.lang).toBe("pt-BR");
   });
 
@@ -129,14 +116,8 @@ describe("pre-paint theme initialization", () => {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify({ language: locale, theme }));
         runThemeInit();
         expect(document.documentElement.lang).toBe(locale);
-        expect(document.documentElement.dataset.theme).toBe(resolveTheme(theme, false));
+        expect(document.documentElement.dataset.theme).toBe(theme);
       }
     }
-  });
-
-  it("stays usable when matchMedia is unavailable", () => {
-    window.matchMedia = undefined as unknown as typeof window.matchMedia;
-    runThemeInit();
-    expect(document.documentElement.dataset.theme).toBe("light");
   });
 });

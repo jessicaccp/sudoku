@@ -1,11 +1,11 @@
 import { Settings } from "lucide-react";
 import type { MessageKey } from "../i18n/en";
 import { LOCALES } from "../i18n/locale";
-import { type Settings as SettingsState, THEME_PREFERENCES } from "../storage/settings";
+import type { Settings as SettingsState } from "../storage/settings";
+import { ControlButton } from "./ControlButton";
 import { IconButton } from "./IconButton";
 import { LANGUAGE_NAME_KEYS, useLocale } from "./i18n/context";
 import { ICON_PROPS } from "./icon-props";
-import { useTheme } from "./theme-context";
 import { useDisclosure } from "./use-disclosure";
 
 const OPTION_KEYS = [
@@ -24,9 +24,6 @@ const OPTION_MESSAGES: Record<OptionKey, MessageKey> = {
   pauseOnBlur: "settings.pauseOnBlur",
 };
 
-const SELECT_CLASSES =
-  "min-h-11 rounded-md border border-border-strong bg-surface-raised px-2 py-1 text-sm text-text";
-
 interface SettingsMenuProps {
   readonly settings: SettingsState;
   readonly open: boolean;
@@ -43,7 +40,6 @@ export function SettingsMenu({
   onSettingsChange,
 }: SettingsMenuProps) {
   const { t, locale, setLocale } = useLocale();
-  const { preference, setPreference } = useTheme();
   const { containerRef, triggerRef, panelId, headingId } = useDisclosure({
     open,
     onClose,
@@ -55,7 +51,6 @@ export function SettingsMenu({
         ref={triggerRef}
         label={t("settings.title")}
         tooltipAlign="end"
-        variant="ghost"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={open ? onClose : onOpen}
@@ -66,52 +61,40 @@ export function SettingsMenu({
         id={panelId}
         hidden={!open}
         aria-labelledby={headingId}
-        className="settings-panel absolute right-0 top-full z-20 mt-1 flex max-h-[calc(100dvh-4rem)] w-[min(20rem,calc(100vw-1rem))] flex-col gap-3 overflow-auto rounded-lg border border-border-strong bg-surface-raised p-4 shadow-xl"
+        className="settings-panel absolute right-0 top-full z-20 mt-1 flex max-h-[calc(100dvh-4rem)] w-[min(18rem,calc(100vw-1rem))] flex-col gap-2 overflow-auto rounded-lg bg-surface-raised p-3 shadow-xl"
       >
         <h2 id={headingId} className="m-0 text-base font-semibold">
           {t("settings.title")}
         </h2>
 
-        <label className="flex flex-col gap-1 text-sm" htmlFor={`${headingId}-language`}>
-          <span className="font-medium text-text-muted">{t("language.label")}</span>
-          <select
-            id={`${headingId}-language`}
-            className={SELECT_CLASSES}
-            value={locale}
-            onChange={(event) => setLocale(event.target.value as typeof locale)}
-          >
+        <fieldset className="m-0 border-0 p-0">
+          <legend className="mb-0.5 p-0 text-sm font-semibold text-text-muted">
+            {t("language.label")}
+          </legend>
+          <div className="flex gap-1">
             {LOCALES.map((option) => (
-              <option key={option} value={option}>
+              <ControlButton
+                key={option}
+                variant="ghost"
+                padding="compact"
+                className="flex-1 text-sm"
+                aria-pressed={locale === option}
+                onClick={() => setLocale(option)}
+              >
                 {t(LANGUAGE_NAME_KEYS[option])}
-              </option>
+              </ControlButton>
             ))}
-          </select>
-        </label>
+          </div>
+        </fieldset>
 
-        <label className="flex flex-col gap-1 text-sm" htmlFor={`${headingId}-theme`}>
-          <span className="font-medium text-text-muted">{t("theme.label")}</span>
-          <select
-            id={`${headingId}-theme`}
-            className={SELECT_CLASSES}
-            value={preference}
-            onChange={(event) => setPreference(event.target.value as typeof preference)}
-          >
-            {THEME_PREFERENCES.map((option) => (
-              <option key={option} value={option}>
-                {t(`theme.${option}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <fieldset className="m-0 flex flex-col gap-0.5 border-0 p-0">
-          <legend className="mb-1 p-0 text-sm font-semibold text-text-muted">
+        <fieldset className="m-0 flex flex-col gap-0 border-0 p-0">
+          <legend className="mb-0.5 p-0 text-sm font-semibold text-text-muted">
             {t("settings.options")}
           </legend>
           {OPTION_KEYS.map((option) => (
             <label
               key={option}
-              className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm"
+              className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm hover:text-accent"
             >
               <span>{t(OPTION_MESSAGES[option])}</span>
               <input

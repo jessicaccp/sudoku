@@ -48,6 +48,11 @@ test("opens settings, switches language and theme, and starts a new game", async
     new URLSearchParams(window.location.search).get("seed"),
   );
 
+  const themeToggle = page.getByRole("button", { name: "Switch to dark theme" });
+  await activate(themeToggle, touch);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
+
   await activate(page.getByRole("button", { name: "Settings" }), touch);
   const panel = page.getByRole("region", { name: "Settings" });
   await expect(panel).toBeVisible();
@@ -57,9 +62,7 @@ test("opens settings, switches language and theme, and starts a new game", async
   );
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  await panel.getByLabel("Theme").selectOption("dark");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await panel.getByLabel("Language").selectOption("pt-BR");
+  await activate(panel.getByRole("button", { name: "Português" }), touch);
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
 
   const localizedPanel = page.getByRole("region", { name: "Configurações" });

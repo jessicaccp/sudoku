@@ -1,14 +1,11 @@
 (() => {
-  let theme = "system";
+  let theme = "light";
   let language = "";
   try {
     const raw = localStorage.getItem("sudoku.settings.v1");
     if (raw) {
       const settings = JSON.parse(raw);
-      if (
-        settings &&
-        (settings.theme === "light" || settings.theme === "dark" || settings.theme === "system")
-      ) {
+      if (settings && (settings.theme === "light" || settings.theme === "dark")) {
         theme = settings.theme;
       }
       if (settings && (settings.language === "en" || settings.language === "pt-BR")) {
@@ -33,12 +30,10 @@
     }
     language = language || "en";
   }
-  const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
-  const resolved = theme === "system" ? (prefersDark ? "dark" : "light") : theme;
-  document.documentElement.dataset.theme = resolved;
+  document.documentElement.dataset.theme = theme;
   document.documentElement.lang = language;
   const themeColor = document.querySelector('meta[name="theme-color"]');
   if (themeColor) {
-    themeColor.setAttribute("content", resolved === "dark" ? "#101214" : "#fcfcf9");
+    themeColor.setAttribute("content", theme === "dark" ? "#101214" : "#fcfcf9");
   }
 })();
