@@ -29,16 +29,16 @@ Given digits use the body text color at 650 weight; user digits use the accent-t
 
 | State         | Cue                                                                     |
 | ------------- | ----------------------------------------------------------------------- |
-| Selected      | Selected surface plus a 2px inset accent ring                           |
-| Peer          | Subtle peer surface plus a 1px inset border                             |
-| Same digit    | Stronger same-digit surface plus a 1px inset accent ring                |
+| Selected      | Selected surface plus a 1px accent border                               |
+| Peer          | Subtle peer surface                                                     |
+| Same digit    | Stronger same-digit surface plus a 1px accent border                    |
 | Conflict      | Conflict surface, conflict text color and a wavy underline on the digit |
 | Given vs user | Different color and font weight                                         |
 | Notes         | 3x3 grid of small muted digits inside the empty cell                    |
 
-The 3x3 boxes use 2px strong borders; inner cell borders are 1px. Overlays sit centered over the board frame with a raised surface. A paused game shows a paused overlay and marks the board `inert`. While a new puzzle generates, the board is inert and `aria-busy`, with a polite status overlay. A failed generation shows an alert overlay with a Try again action. A solved game shows a win panel with time, mistakes and Play again; the result is announced assertively and focus moves to Play again.
+Every grid line is 1px: 3x3 box separators use the strong border color and inner lines use the regular border color, and cell highlights draw on the cell border instead of an inset ring. Overlays sit centered over the board frame with a raised surface. A paused game shows a paused overlay that mutes the whole board and marks the board `inert`. While a new puzzle generates, the board is inert and `aria-busy`, with a polite status overlay. A failed generation shows an alert overlay with a Try again action. A solved game shows a win panel with time, mistakes and Play again; the result is announced assertively and focus moves to Play again.
 
-A conflict is announced through the polite live region after a 300ms debounce and cleared when it is resolved. High-contrast mode forces visible cell borders, keeps peer and same-digit outlines, replaces the selection ring with a system `Highlight` outline, and gives the settings switch track and checked state `CanvasText` and `Highlight` colors.
+A conflict is announced through the polite live region after a 300ms debounce and cleared when it is resolved. High-contrast mode forces visible cell borders, keeps peer and same-digit outlines, replaces the selection border with a system `Highlight` outline, and gives the settings switch track and checked state `CanvasText` and `Highlight` colors.
 
 ## App shell and metadata
 

@@ -168,11 +168,15 @@
     width: 100%;
     height: 100%;
     aspect-ratio: 1 / 1;
-    border: 2px solid var(--border-strong);
+    padding: 1px;
+    border: 0;
     border-radius: 0.5rem;
-    background-color: var(--surface-raised);
+    background-color: var(--border);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
     container-type: inline-size;
     overflow: hidden;
+    /* Keeps cell stacking below board overlays so pause and win states mute every cell. */
+    isolation: isolate;
   }
 
   .sudoku-body {
@@ -180,6 +184,7 @@
     flex: 1;
     flex-direction: column;
     min-height: 0;
+    gap: 1px;
   }
 
   .sudoku-row {
@@ -187,6 +192,7 @@
     flex: 1;
     grid-template-columns: repeat(9, minmax(0, 1fr));
     min-height: 0;
+    gap: 1px;
   }
 
   .sudoku-cell {
@@ -195,8 +201,8 @@
     align-items: center;
     justify-content: center;
     min-width: 0;
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+    border: 0;
+    background-color: var(--surface-raised);
     color: var(--given);
     font-size: clamp(1rem, 5.4cqw, 1.9rem);
     font-weight: 500;
@@ -225,20 +231,18 @@
     z-index: 1;
   }
 
-  .sudoku-row .sudoku-cell:nth-child(3n) {
-    border-right: 2px solid var(--border-strong);
+  .sudoku-row .sudoku-cell:nth-child(3n):not(:nth-child(9n)) {
+    box-shadow: 1px 0 0 var(--border-strong);
   }
 
-  .sudoku-row .sudoku-cell:nth-child(9n) {
-    border-right: 0;
+  .sudoku-row:nth-child(3n):not(:nth-child(9n)) .sudoku-cell {
+    box-shadow: 0 1px 0 var(--border-strong);
   }
 
-  .sudoku-row:nth-child(3n) .sudoku-cell {
-    border-bottom: 2px solid var(--border-strong);
-  }
-
-  .sudoku-row:nth-child(9n) .sudoku-cell {
-    border-bottom: 0;
+  .sudoku-row:nth-child(3n):not(:nth-child(9n)) .sudoku-cell:nth-child(3n):not(:nth-child(9n)) {
+    box-shadow:
+      1px 0 0 var(--border-strong),
+      0 1px 0 var(--border-strong);
   }
 
   .cell-given {
@@ -251,12 +255,13 @@
 
   .cell-peer {
     background-color: var(--peer);
-    box-shadow: inset 0 0 0 1px var(--border);
   }
 
   .cell-same {
+    z-index: 1;
     background-color: var(--same);
-    box-shadow: inset 0 0 0 1px var(--accent);
+    outline: 1px solid var(--accent);
+    outline-offset: 0;
   }
 
   .cell-conflict {
@@ -265,8 +270,10 @@
   }
 
   .cell-selected {
+    z-index: 2;
     background-color: var(--selected);
-    box-shadow: inset 0 0 0 2px var(--accent);
+    outline: 1px solid var(--accent);
+    outline-offset: 0;
   }
 
   .cell-value {
@@ -481,7 +488,17 @@
   .sudoku-cell,
   .shortcuts-dialog,
   .confirm-dialog {
-    border-color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  .sudoku-board {
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .sudoku-body,
+  .sudoku-row {
+    gap: 0;
   }
 
   .cell-selected {
