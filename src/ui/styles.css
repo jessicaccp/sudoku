@@ -70,7 +70,27 @@
 @layer components {
   .game-shell {
     --shell-space: clamp(0.25rem, 1.5dvh, 0.75rem);
-    --board-min: 13.75rem;
+    --board-min: 14.75rem;
+    --header-height: 2.75rem;
+    --action-height: 2.75rem;
+    --pad-height: 5.75rem;
+    /* Header, two main gaps and both shell paddings take five shell-space steps; slack absorbs rounding. */
+    --play-width: min(
+      100%,
+      35rem,
+      max(
+        var(--board-min),
+        calc(
+          100dvh -
+          var(--shell-space) *
+          5 -
+          var(--header-height) -
+          var(--action-height) -
+          var(--pad-height) -
+          0.25rem
+        )
+      )
+    );
 
     display: flex;
     justify-content: center;
@@ -92,14 +112,35 @@
     gap: var(--shell-space);
   }
 
+  .game-header {
+    width: 100%;
+  }
+
   .game-main {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
     align-items: center;
-    width: 100%;
+    width: var(--play-width);
     min-height: 0;
     gap: var(--shell-space);
+    container-type: inline-size;
+  }
+
+  .action-button {
+    flex-direction: column;
+    gap: 0.125rem;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+
+  @container (min-width: 25.5rem) {
+    .action-button {
+      flex-direction: row;
+      gap: 0.375rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
   }
 
   .board-area {
@@ -112,10 +153,10 @@
     container-type: size;
   }
 
-  /* Both container axes cap the board so short windows keep the controls visible. */
+  /* The board keeps the play width unless the viewport is below the height floor, where the page scrolls. */
   .sudoku-board-frame {
     position: relative;
-    width: min(100cqw, 100cqh);
+    width: min(100cqw, max(100cqh, var(--board-min)));
     min-width: var(--board-min);
     max-width: 100%;
     aspect-ratio: 1 / 1;
@@ -266,6 +307,36 @@
 
   .settings-panel[hidden] {
     display: none;
+  }
+
+  .digit-pad {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    gap: 0.25rem;
+  }
+
+  .digit-pad > button {
+    flex: 0 0 calc((100% - 4 * 0.25rem) / 5);
+  }
+
+  /* At this height the play width clears the header controls, so the bar can match the board. */
+  @media (min-width: 40rem) and (min-height: 36.5rem) {
+    .game-header {
+      width: var(--play-width);
+    }
+  }
+
+  /* One row of nine needs at least 9 * 44px + 8 * 4px, which only fits when height leaves the width that large. */
+  @media (min-width: 40rem) and (min-height: 38.5rem) {
+    .game-shell {
+      --pad-height: 2.75rem;
+    }
+
+    .digit-pad > button {
+      flex-basis: calc((100% - 8 * 0.25rem) / 9);
+    }
   }
 
   .switch-track {

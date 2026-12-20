@@ -4,6 +4,7 @@ import { LOCALES } from "../i18n/locale";
 import { type Settings as SettingsState, THEME_PREFERENCES } from "../storage/settings";
 import { IconButton } from "./IconButton";
 import { LANGUAGE_NAME_KEYS, useLocale } from "./i18n/context";
+import { ICON_PROPS } from "./icon-props";
 import { useTheme } from "./theme-context";
 import { useDisclosure } from "./use-disclosure";
 
@@ -24,7 +25,7 @@ const OPTION_MESSAGES: Record<OptionKey, MessageKey> = {
 };
 
 const SELECT_CLASSES =
-  "min-h-11 rounded-md border border-border-strong bg-surface-raised px-2 py-1 text-base text-text";
+  "min-h-11 rounded-md border border-border-strong bg-surface-raised px-2 py-1 text-sm text-text";
 
 interface SettingsMenuProps {
   readonly settings: SettingsState;
@@ -54,19 +55,20 @@ export function SettingsMenu({
         ref={triggerRef}
         label={t("settings.title")}
         tooltipAlign="end"
+        variant="ghost"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={open ? onClose : onOpen}
       >
-        <Settings size={18} strokeWidth={1.8} aria-hidden="true" focusable="false" />
+        <Settings {...ICON_PROPS} />
       </IconButton>
       <section
         id={panelId}
         hidden={!open}
         aria-labelledby={headingId}
-        className="settings-panel absolute right-0 top-full z-20 mt-2 flex max-h-[calc(100dvh-5rem)] w-[min(20rem,calc(100vw-1rem))] flex-col gap-4 overflow-auto rounded-lg border border-border-strong bg-surface-raised p-4 shadow-xl"
+        className="settings-panel absolute right-0 top-full z-20 mt-1 flex max-h-[calc(100dvh-4rem)] w-[min(20rem,calc(100vw-1rem))] flex-col gap-3 overflow-auto rounded-lg border border-border-strong bg-surface-raised p-4 shadow-xl"
       >
-        <h2 id={headingId} className="m-0 text-lg font-semibold">
+        <h2 id={headingId} className="m-0 text-base font-semibold">
           {t("settings.title")}
         </h2>
 
@@ -102,7 +104,7 @@ export function SettingsMenu({
           </select>
         </label>
 
-        <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
+        <fieldset className="m-0 flex flex-col gap-0.5 border-0 p-0">
           <legend className="mb-1 p-0 text-sm font-semibold text-text-muted">
             {t("settings.options")}
           </legend>

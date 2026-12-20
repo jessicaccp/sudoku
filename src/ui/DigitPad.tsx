@@ -15,10 +15,11 @@ export function DigitPad({ notesMode, disabled = false, onDigit }: DigitPadProps
   return (
     <fieldset className="m-0 w-full border-0 p-0">
       <legend className="sr-only">{t("pad.label")}</legend>
-      <div className="grid w-full grid-cols-5 gap-1 sm:grid-cols-9">
+      <div className="digit-pad">
         {DIGITS.map((digit) => (
           <ControlButton
             key={digit}
+            variant="soft"
             aria-label={t(notesMode ? "digit.action.note" : "digit.action.place", { digit })}
             disabled={disabled}
             onClick={() => onDigit(digit)}

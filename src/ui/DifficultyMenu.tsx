@@ -30,7 +30,9 @@ export function DifficultyMenu({
     <div ref={containerRef} className="relative inline-flex">
       <ControlButton
         ref={triggerRef}
-        className="gap-1.5 px-2.5 text-sm"
+        variant="ghost"
+        padding="compact"
+        className="gap-0.5 text-xs sm:gap-1 sm:text-sm"
         aria-label={t("difficulty.action", { difficulty: t(`difficulty.${difficulty}`) })}
         aria-expanded={open}
         aria-controls={panelId}
@@ -43,9 +45,9 @@ export function DifficultyMenu({
         id={panelId}
         hidden={!open}
         aria-labelledby={headingId}
-        className="absolute left-0 top-full z-20 mt-2 flex w-56 flex-col gap-1 rounded-lg border border-border-strong bg-surface-raised p-2 shadow-xl"
+        className="absolute left-0 top-full z-20 mt-1 flex w-56 flex-col gap-0.5 rounded-lg border border-border-strong bg-surface-raised p-2 shadow-xl"
       >
-        <h2 id={headingId} className="m-0 px-2 py-1 text-sm font-semibold text-text-muted">
+        <h2 id={headingId} className="m-0 px-2 py-1 text-xs font-semibold text-text-muted">
           {t("difficulty.choose")}
         </h2>
         {DIFFICULTIES.map((option) => (

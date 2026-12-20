@@ -1,7 +1,9 @@
 import { Eraser, PencilLine, Redo2, Undo2 } from "lucide-react";
-import { IconButton } from "./IconButton";
+import { ControlButton } from "./ControlButton";
 import { useLocale } from "./i18n/context";
 import { ICON_PROPS } from "./icon-props";
+
+const ACTION_BUTTON_CLASSES = "action-button w-full";
 
 interface ActionBarProps {
   readonly notesMode: boolean;
@@ -27,42 +29,48 @@ export function ActionBar({
   const { t } = useLocale();
 
   return (
-    <div className="grid w-full grid-cols-4 gap-1.5">
-      <IconButton
-        label={t("undo.action")}
-        tooltipAlign="start"
-        className="w-full"
+    <div className="grid w-full grid-cols-4 gap-1 sm:gap-1.5">
+      <ControlButton
+        className={ACTION_BUTTON_CLASSES}
+        variant="ghost"
+        padding="compact"
         disabled={disabled || !canUndo}
         onClick={onUndo}
       >
         <Undo2 {...ICON_PROPS} />
-      </IconButton>
-      <IconButton
-        label={t("redo.action")}
-        className="w-full"
+        <span className="whitespace-nowrap">{t("undo.action")}</span>
+      </ControlButton>
+      <ControlButton
+        className={ACTION_BUTTON_CLASSES}
+        variant="ghost"
+        padding="compact"
         disabled={disabled || !canRedo}
         onClick={onRedo}
       >
         <Redo2 {...ICON_PROPS} />
-      </IconButton>
-      <IconButton
-        label={t("erase.action")}
-        className="w-full"
+        <span className="whitespace-nowrap">{t("redo.action")}</span>
+      </ControlButton>
+      <ControlButton
+        className={ACTION_BUTTON_CLASSES}
+        variant="ghost"
+        padding="compact"
         disabled={disabled}
         onClick={onErase}
       >
         <Eraser {...ICON_PROPS} />
-      </IconButton>
-      <IconButton
-        label={t("notes.action")}
-        tooltipAlign="end"
-        className="w-full"
+        <span className="whitespace-nowrap">{t("erase.action")}</span>
+      </ControlButton>
+      <ControlButton
+        className={ACTION_BUTTON_CLASSES}
+        variant="ghost"
+        padding="compact"
         aria-pressed={notesMode}
         disabled={disabled}
         onClick={onToggleNotes}
       >
         <PencilLine {...ICON_PROPS} />
-      </IconButton>
+        <span className="whitespace-nowrap">{t("notes.action")}</span>
+      </ControlButton>
     </div>
   );
 }

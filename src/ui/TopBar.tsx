@@ -40,9 +40,11 @@ export function TopBar({
   const pauseLabel = t(paused ? "resume.action" : "pause.action");
 
   return (
-    <header className="flex w-full flex-wrap items-center justify-between gap-2 sm:gap-3">
-      <div className="flex items-center gap-2">
-        <h1 className="m-0 text-lg font-semibold tracking-tight sm:text-xl">{t("app.title")}</h1>
+    <header className="game-header flex items-center justify-between gap-2 sm:gap-3">
+      <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+        <h1 className="m-0 shrink-0 text-2xl font-bold tracking-tight sm:text-3xl">
+          {t("app.title")}
+        </h1>
         <DifficultyMenu
           difficulty={difficulty}
           open={activePanel === "difficulty"}
@@ -51,13 +53,14 @@ export function TopBar({
           onSelect={onSelectDifficulty}
         />
       </div>
-      <div className="flex items-center gap-1.5 sm:gap-2">
-        <p className="m-0 text-sm font-medium tabular-nums text-text sm:text-base">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
+        <p className="m-0 text-xs font-medium tabular-nums text-text-muted sm:text-sm">
           <span className="sr-only">{t("timer.label")} </span>
           {formatTime(elapsedMs)}
         </p>
         <IconButton
           label={pauseLabel}
+          variant="ghost"
           disabled={status === "won" || pauseDisabled}
           onClick={onTogglePause}
         >

@@ -1,5 +1,5 @@
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
-import { ControlButton } from "./ControlButton";
+import { ControlButton, type ControlButtonVariant } from "./ControlButton";
 
 type TooltipAlign = "start" | "center" | "end";
 
@@ -12,12 +12,14 @@ const ALIGN_CLASSES: Record<TooltipAlign, string> = {
 interface IconButtonProps extends Omit<ComponentProps<"button">, "aria-label" | "children"> {
   readonly label: string;
   readonly tooltipAlign?: TooltipAlign;
+  readonly variant?: ControlButtonVariant;
   readonly children: ReactNode;
 }
 
 export function IconButton({
   label,
   tooltipAlign = "center",
+  variant = "solid",
   children,
   onClick,
   onPointerDown,
@@ -61,6 +63,8 @@ export function IconButton({
     >
       <ControlButton
         {...props}
+        variant={variant}
+        padding="compact"
         aria-label={label}
         onPointerDown={(event) => {
           pointerDownRef.current = true;
