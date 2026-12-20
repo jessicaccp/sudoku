@@ -27,7 +27,7 @@ WCAG 2.2 SC 2.5.8 Target Size (Minimum) sets a 24 by 24 CSS pixel minimum for po
 
 The WAI-ARIA Authoring Practices Guide (APG) describes two different patterns. A menu button opens a menu of actions or commands; the trigger has `aria-haspopup` set to `menu` or `true`, `aria-expanded` reflects visibility, and the open container has role `menu` with the menu keyboard model. Source: <https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/>. A disclosure is a button plus a controlled content region; the trigger has `aria-expanded` and optionally `aria-controls`, Enter and Space toggle it, and the revealed content can contain arbitrary controls. Source: <https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/>.
 
-Settings contain selects, switches and labels rather than a list of commands, so the disclosure pattern fits better than a menu button. Using role `menu` for settings would promise arrow-key menu navigation and command semantics that the content does not have. The settings trigger therefore uses `aria-expanded` and `aria-controls`, and the panel is a labelled group of native controls rather than a modal dialog.
+Settings contain selects, switches and labels rather than a list of commands, so the disclosure pattern fits better than a menu button. Using role `menu` for settings would promise arrow-key menu navigation and command semantics that the content does not have. The settings trigger therefore uses `aria-expanded` and `aria-controls`, and the panel is a labelled region of native controls rather than a modal dialog.
 
 WCAG 2.2 SC 2.4.11 Focus Not Obscured (Minimum) requires a keyboard-focused component not to be entirely hidden by author-created content. The Understanding document states that non-persistent disclosures such as dropdown menus do not fail the criterion because they close once focus or activation moves on, while a persistent overlay that stays open over the page can fail when focus reaches content behind it. Acceptable approaches include closing the disclosure when focus leaves it, moving focus into the panel and constraining it, or displacing or reflowing content. Source: <https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html>.
 
@@ -45,20 +45,20 @@ Starting a new Sudoku replaces the current board, notes, history and timer, so t
 
 ## Recommendations for this project
 
-| Area | Recommendation | Evidence basis |
-| --- | --- | --- |
-| Action row and top bar | Icon-only 44px buttons with translated accessible names, recognizable icons and custom tooltips that appear on hover and keyboard focus, close on Escape and stay while hovered | NN/g icon usability, WCAG 1.4.11, 1.4.13 and 2.5.8 |
-| Settings entry | Gear button that toggles a non-modal disclosure panel with language and theme selects and board option checkboxes styled as switches | APG disclosure, WCAG 2.4.11 |
-| Settings dismissal | Close on Escape, outside pointer press and focus leaving the trigger and panel; return focus to the trigger on Escape | APG disclosure, WCAG 2.4.11 |
-| Difficulty | Disclosure button showing the current difficulty with a chevron, opening four buttons; choosing any difficulty starts a new game after the guard | APG disclosure, native select tradeoff |
-| Interrupting a game | Native modal dialog with role `alertdialog`, `aria-modal`, title and description references; specific consequence text; outcome labels; least destructive action focused first | APG alertdialog and modal dialog, NN/g confirmation guidance |
-| Feedback | Keep existing polite announcements for conflict, generation failure and language changes; modal dialog semantics carry the confirmation message to assistive technology | WCAG 4.1.3 |
+| Area                   | Recommendation                                                                                                                                                                  | Evidence basis                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Action row and top bar | Icon-only 44px buttons with translated accessible names, recognizable icons and custom tooltips that appear on hover and keyboard focus, close on Escape and stay while hovered | NN/g icon usability, WCAG 1.4.11, 1.4.13 and 2.5.8           |
+| Settings entry         | Gear button that toggles a non-modal disclosure panel with language and theme selects and board option checkboxes styled as switches                                            | APG disclosure, WCAG 2.4.11                                  |
+| Settings dismissal     | Close on Escape, outside pointer press and focus leaving the trigger and panel; return focus to the trigger on Escape                                                           | APG disclosure, WCAG 2.4.11                                  |
+| Difficulty             | Disclosure button showing the current difficulty with a chevron, opening four buttons; choosing any difficulty starts a new game after the guard                                | APG disclosure, native select tradeoff                       |
+| Interrupting a game    | Native modal dialog with role `alertdialog`, `aria-modal`, title and description references; specific consequence text; outcome labels; least destructive action focused first  | APG alertdialog and modal dialog, NN/g confirmation guidance |
+| Feedback               | Keep existing polite announcements for conflict, generation failure and language changes; modal dialog semantics carry the confirmation message to assistive technology         | WCAG 4.1.3                                                   |
 
-These recommendations replace the current settings dialog and icon-plus-label controls; both changes require a spec and design update before implementation.
+These recommendations were adopted, replacing the settings dialog and icon-plus-label controls; the spec and design were updated with the implementation.
 
-## Open decisions
+## Adopted decisions
 
-- Accept the icon-only tradeoff with tooltips, rather than always-visible text labels; NN/g recommends visible labels.
-- Replace the native `<dialog>` settings surface with a non-modal disclosure panel, which changes the current spec lines for the settings dialog and dialog semantics.
-- Choose four difficulty action buttons over a native `<select>`, so choosing the current difficulty can start another game at the same level.
-- Adopt `lucide-react` for the new icon set per the existing recommendation in `docs/research/react-libraries.md`; record build size and audit evidence for the step.
+- Accepted the icon-only tradeoff with tooltips, rather than always-visible text labels; NN/g recommends visible labels.
+- Replaced the native `<dialog>` settings surface with a non-modal disclosure panel and updated the spec lines for settings and dialog semantics.
+- Chose four difficulty action buttons over a native `<select>`, so choosing the current difficulty can start another game at the same level.
+- Adopted `lucide-react` for the new icon set per the existing recommendation in `docs/research/react-libraries.md`; build size and audit evidence are recorded there.
