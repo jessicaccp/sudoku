@@ -228,10 +228,13 @@ describe("App", () => {
     );
     await user.click(within(chooser).getByRole("button", { name: "Hard" }));
 
-    const dialog = screen.getByRole("alertdialog", { name: "Start a new game?" });
-    expect(dialog).toHaveAccessibleDescription(
-      "Starting a Hard puzzle will end your current game.",
-    );
+    const dialog = screen.getByRole("alertdialog", { name: "Abandon current game?" });
+    expect(dialog).toHaveAccessibleDescription("A new Hard puzzle erases it.");
+    expect(
+      within(dialog)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["Abandon", "Keep playing"]);
     const cancel = within(dialog).getByRole("button", { name: "Keep playing" });
     expect(cancel).toHaveFocus();
 
@@ -247,8 +250,8 @@ describe("App", () => {
     const trigger = screen.getByRole("button", { name: "Difficulty: Easy" });
     await user.click(trigger);
     await user.click(screen.getByRole("button", { name: "Hard" }));
-    const dialog = screen.getByRole("alertdialog", { name: "Start a new game?" });
-    await user.click(within(dialog).getByRole("button", { name: "Start new game" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Abandon current game?" });
+    await user.click(within(dialog).getByRole("button", { name: "Abandon" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Difficulty: Hard" })).toBeInTheDocument();
     expect(new URLSearchParams(window.location.search).get("d")).toBe("hard");
@@ -260,7 +263,7 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "Pause" }));
     await user.click(screen.getByRole("button", { name: "Difficulty: Easy" }));
     await user.click(screen.getByRole("button", { name: "Medium" }));
-    expect(screen.getByRole("alertdialog", { name: "Start a new game?" })).toBeVisible();
+    expect(screen.getByRole("alertdialog", { name: "Abandon current game?" })).toBeVisible();
   });
 
   it("persists the game and restores it on reload", async () => {

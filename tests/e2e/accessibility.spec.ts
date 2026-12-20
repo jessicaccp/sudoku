@@ -15,7 +15,7 @@ const labels = {
     difficultyTrigger: "Difficulty: Easy",
     chooser: "Choose a difficulty",
     hard: "Hard",
-    confirmation: "Start a new game?",
+    confirmation: "Abandon current game?",
     pause: "Pause",
   },
   "pt-BR": {
@@ -24,7 +24,7 @@ const labels = {
     difficultyTrigger: "Dificuldade: Fácil",
     chooser: "Escolha uma dificuldade",
     hard: "Difícil",
-    confirmation: "Iniciar um novo jogo?",
+    confirmation: "Abandonar a partida?",
     pause: "Pausar",
   },
 } as const;
@@ -144,7 +144,7 @@ test("completes a keyboard-only run-through", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(chooser.getByRole("button", { name: "Medium" })).toBeFocused();
   await page.keyboard.press("Enter");
-  const confirmation = page.getByRole("alertdialog", { name: "Start a new game?" });
+  const confirmation = page.getByRole("alertdialog", { name: "Abandon current game?" });
   await expect(confirmation).toBeVisible();
   await expect(confirmation.getByRole("button", { name: "Keep playing" })).toBeFocused();
   await page.keyboard.press("Escape");

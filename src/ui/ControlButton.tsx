@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-export type ControlButtonVariant = "solid" | "ghost" | "soft" | "bare";
+export type ControlButtonVariant = "solid" | "ghost" | "soft" | "bare" | "danger";
 export type ControlButtonPadding = "regular" | "compact" | "dense" | "none";
 
 const BASE_CLASSES =
@@ -11,6 +11,7 @@ const VARIANT_CLASSES: Record<ControlButtonVariant, string> = {
   ghost: "bg-transparent text-text-muted hover:bg-surface-muted hover:text-text",
   soft: "bg-surface-muted text-text hover:bg-surface-raised hover:text-accent",
   bare: "bg-transparent text-text-muted enabled:hover:bg-surface-muted enabled:hover:text-text",
+  danger: "bg-conflict-soft text-conflict hover:bg-surface-muted hover:text-conflict",
 };
 
 const PADDING_CLASSES: Record<ControlButtonPadding, string> = {

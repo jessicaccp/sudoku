@@ -77,12 +77,10 @@ test("opens settings, switches language and theme, and starts a new game", async
   await expect(chooser).toBeVisible();
   await activate(chooser.getByRole("button", { name: "Difícil" }), touch);
 
-  const confirmation = page.getByRole("alertdialog", { name: "Iniciar um novo jogo?" });
+  const confirmation = page.getByRole("alertdialog", { name: "Abandonar a partida?" });
   await expect(confirmation).toBeVisible();
-  await expect(confirmation).toHaveAccessibleDescription(
-    "Iniciar um puzzle no nível Difícil vai encerrar sua partida atual.",
-  );
-  await expect(confirmation.getByRole("button", { name: "Continuar jogando" })).toBeFocused();
+  await expect(confirmation).toHaveAccessibleDescription("Um novo puzzle Difícil apaga a atual.");
+  await expect(confirmation.getByRole("button", { name: "Continuar" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(confirmation).toHaveCount(0);
   await expect(difficultyTrigger).toBeFocused();
@@ -94,10 +92,7 @@ test("opens settings, switches language and theme, and starts a new game", async
     }),
     touch,
   );
-  await activate(
-    page.getByRole("alertdialog").getByRole("button", { name: "Iniciar novo jogo" }),
-    touch,
-  );
+  await activate(page.getByRole("alertdialog").getByRole("button", { name: "Abandonar" }), touch);
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Dificuldade: Difícil" })).toBeVisible();
 

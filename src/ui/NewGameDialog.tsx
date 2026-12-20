@@ -55,18 +55,20 @@ export function NewGameDialog({ difficulty, onCancel, onConfirm }: NewGameDialog
         }
       }}
     >
-      <div className="flex flex-col gap-4">
-        <h2 id={titleId} className="m-0 text-lg font-semibold">
+      <div className="flex flex-col gap-3">
+        <h2 id={titleId} className="m-0 text-base leading-5 font-semibold">
           {t("confirm.title")}
         </h2>
-        <p id={messageId} className="m-0 text-sm text-text-muted">
+        <p id={messageId} className="m-0 text-sm">
           {t("confirm.message", { difficulty: t(`difficulty.${difficulty}`) })}
         </p>
         <div className="flex flex-wrap justify-end gap-2">
-          <ControlButton ref={cancelRef} onClick={onCancel}>
+          <ControlButton variant="danger" padding="dense" onClick={onConfirm}>
+            {t("confirm.confirm")}
+          </ControlButton>
+          <ControlButton ref={cancelRef} variant="ghost" padding="dense" onClick={onCancel}>
             {t("confirm.cancel")}
           </ControlButton>
-          <ControlButton onClick={onConfirm}>{t("confirm.confirm")}</ControlButton>
         </div>
       </div>
     </dialog>
