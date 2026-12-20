@@ -48,21 +48,55 @@ test("opens settings, switches language and theme, and starts a new game", async
     new URLSearchParams(window.location.search).get("seed"),
   );
 
-  await activate(page.getByRole("button", { name: "Menu" }), touch);
-  const dialog = page.getByRole("dialog", { name: "Settings" });
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toBeFocused();
+  await activate(page.getByRole("button", { name: "Settings" }), touch);
+  const panel = page.getByRole("region", { name: "Settings" });
+  await expect(panel).toBeVisible();
+  await expect(page.getByRole("button", { name: "Settings" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  await dialog.getByRole("radio", { name: "Dark" }).check();
+  await panel.getByLabel("Theme").selectOption("dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await dialog.getByRole("radio", { name: "Português" }).check();
+  await panel.getByLabel("Language").selectOption("pt-BR");
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
 
-  const localizedDialog = page.getByRole("dialog", { name: "Configurações" });
-  await localizedDialog.getByLabel("Dificuldade").selectOption("hard");
-  await activate(localizedDialog.getByRole("button", { name: "Iniciar novo jogo" }), touch);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByText("Difícil", { exact: true })).toBeVisible();
+  const localizedPanel = page.getByRole("region", { name: "Configurações" });
+  await expect(localizedPanel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(localizedPanel).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Configurações" })).toBeFocused();
+
+  const difficultyTrigger = page.getByRole("button", { name: "Dificuldade: Fácil" });
+  await activate(difficultyTrigger, touch);
+  const chooser = page.getByRole("region", { name: "Escolha uma dificuldade" });
+  await expect(chooser).toBeVisible();
+  await activate(chooser.getByRole("button", { name: "Difícil" }), touch);
+
+  const confirmation = page.getByRole("alertdialog", { name: "Iniciar um novo jogo?" });
+  await expect(confirmation).toBeVisible();
+  await expect(confirmation).toHaveAccessibleDescription(
+    "Iniciar um puzzle no nível Difícil vai encerrar sua partida atual.",
+  );
+  await expect(confirmation.getByRole("button", { name: "Continuar jogando" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(confirmation).toHaveCount(0);
+  await expect(difficultyTrigger).toBeFocused();
+
+  await activate(difficultyTrigger, touch);
+  await activate(
+    page.getByRole("region", { name: "Escolha uma dificuldade" }).getByRole("button", {
+      name: "Difícil",
+    }),
+    touch,
+  );
+  await activate(
+    page.getByRole("alertdialog").getByRole("button", { name: "Iniciar novo jogo" }),
+    touch,
+  );
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Dificuldade: Difícil" })).toBeVisible();
 
   const newSeed = await page.evaluate(() =>
     new URLSearchParams(window.location.search).get("seed"),
@@ -80,20 +114,19 @@ test("opens settings, switches language and theme, and starts a new game", async
     .toBe(newSeed);
 
   await page.reload();
-  await expect(page.getByText("Difícil", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dificuldade: Difícil" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   expect(await page.evaluate(() => new URLSearchParams(window.location.search).get("seed"))).toBe(
     newSeed,
   );
 
-  await activate(page.getByRole("button", { name: "Menu" }), touch);
-  const reopened = page.getByRole("dialog", { name: "Configurações" });
+  await activate(page.getByRole("button", { name: "Configurações" }), touch);
+  const reopened = page.getByRole("region", { name: "Configurações" });
   await expect(reopened).toBeVisible();
-  await expect(reopened).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(reopened).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Configurações" })).toBeFocused();
 });
 
 test("shows the win panel after solving a puzzle and starts another game", async ({
@@ -131,5 +164,6 @@ test("shows the win panel after solving a puzzle and starts another game", async
 
   await activate(playAgain, touch);
   await expect(winHeading).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Menu" })).toBeEnabled();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Settings" })).toBeEnabled();
 });

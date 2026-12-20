@@ -8,6 +8,27 @@ const themes = ["light", "dark"] as const;
 const languages = ["en", "pt-BR"] as const;
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+const labels = {
+  en: {
+    board: "Sudoku board",
+    settings: "Settings",
+    difficultyTrigger: "Difficulty: Easy",
+    chooser: "Choose a difficulty",
+    hard: "Hard",
+    confirmation: "Start a new game?",
+    pause: "Pause",
+  },
+  "pt-BR": {
+    board: "Tabuleiro de Sudoku",
+    settings: "Configurações",
+    difficultyTrigger: "Dificuldade: Fácil",
+    chooser: "Escolha uma dificuldade",
+    hard: "Difícil",
+    confirmation: "Iniciar um novo jogo?",
+    pause: "Pausar",
+  },
+} as const;
+
 function savedGame(): string {
   const solution = patternGrid();
   const givens = solution.slice();
@@ -55,9 +76,9 @@ for (const theme of themes) {
   for (const language of languages) {
     test(`has no axe violations in ${theme} ${language}`, async ({ page }, testInfo) => {
       const touch = testInfo.project.name === "mobile";
+      const localized = labels[language];
       await openWithSettings(page, theme, language);
-      const boardName = language === "pt-BR" ? "Tabuleiro de Sudoku" : "Sudoku board";
-      await expect(page.getByRole("grid", { name: boardName })).toBeVisible();
+      await expect(page.getByRole("grid", { name: localized.board })).toBeVisible();
 
       const boardViolations = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       expect(violationSummary(boardViolations.violations)).toEqual([]);
@@ -70,11 +91,39 @@ for (const theme of themes) {
       await page.keyboard.press("Escape");
       await expect(shortcuts).toHaveCount(0);
 
-      await activate(page.getByRole("button", { name: "Menu" }), touch);
-      const settings = page.getByRole("dialog");
+      const settingsTrigger = page.getByRole("button", { name: localized.settings });
+      await activate(settingsTrigger, touch);
+      const settings = page.getByRole("region", { name: localized.settings });
       await expect(settings).toBeVisible();
       const settingsViolations = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       expect(violationSummary(settingsViolations.violations)).toEqual([]);
+      await page.keyboard.press("Escape");
+      await expect(settings).toHaveCount(0);
+      await expect(settingsTrigger).toBeFocused();
+
+      const difficultyTrigger = page.getByRole("button", { name: localized.difficultyTrigger });
+      await activate(difficultyTrigger, touch);
+      const chooser = page.getByRole("region", { name: localized.chooser });
+      await expect(chooser).toBeVisible();
+      const chooserViolations = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(violationSummary(chooserViolations.violations)).toEqual([]);
+      await activate(chooser.getByRole("button", { name: localized.hard }), touch);
+      const confirmation = page.getByRole("alertdialog", { name: localized.confirmation });
+      await expect(confirmation).toBeVisible();
+      const confirmationViolations = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(violationSummary(confirmationViolations.violations)).toEqual([]);
+      await page.keyboard.press("Escape");
+      await expect(confirmation).toHaveCount(0);
+      await expect(difficultyTrigger).toBeFocused();
+
+      const pause = page.getByRole("button", { name: localized.pause });
+      await pause.focus();
+      const tooltip = page.getByText(localized.pause, { exact: true });
+      await expect(tooltip).toBeVisible();
+      const tooltipViolations = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(violationSummary(tooltipViolations.violations)).toEqual([]);
+      await page.keyboard.press("Escape");
+      await expect(tooltip).toHaveCount(0);
     });
   }
 }
@@ -85,9 +134,28 @@ test("completes a keyboard-only run-through", async ({ page }) => {
   await expect(board).toBeVisible();
 
   await page.keyboard.press("Tab");
+  const difficultyTrigger = page.getByRole("button", { name: "Difficulty: Easy" });
+  await expect(difficultyTrigger).toBeFocused();
+  await page.keyboard.press("Enter");
+  const chooser = page.getByRole("region", { name: "Choose a difficulty" });
+  await expect(chooser).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(chooser.getByRole("button", { name: "Easy" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(chooser.getByRole("button", { name: "Medium" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  const confirmation = page.getByRole("alertdialog", { name: "Start a new game?" });
+  await expect(confirmation).toBeVisible();
+  await expect(confirmation.getByRole("button", { name: "Keep playing" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(confirmation).toHaveCount(0);
+  await expect(difficultyTrigger).toBeFocused();
+
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Pause" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+  const settingsTrigger = page.getByRole("button", { name: "Settings" });
+  await expect(settingsTrigger).toBeFocused();
   await page.keyboard.press("Tab");
 
   const focusedCell = page.locator('[role="gridcell"]:focus');
@@ -133,30 +201,23 @@ test("completes a keyboard-only run-through", async ({ page }) => {
   await expect(focusedCell).toBeFocused();
 
   await page.keyboard.press("Shift+Tab");
-  const menu = page.getByRole("button", { name: "Menu" });
-  await expect(menu).toBeFocused();
+  await expect(settingsTrigger).toBeFocused();
   await page.keyboard.press("Enter");
-  const settings = page.getByRole("dialog", { name: "Settings" });
+  const settings = page.getByRole("region", { name: "Settings" });
   await expect(settings).toBeVisible();
-  await expect(settings).toBeFocused();
 
   await page.keyboard.press("Tab");
-  const difficulty = settings.getByRole("combobox", { name: "Difficulty" });
-  await expect(difficulty).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(settings.getByRole("button", { name: "Start new game" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  const english = settings.getByRole("radio", { name: "English" });
-  await expect(english).toBeFocused();
-  await page.keyboard.press("ArrowRight");
+  const language = settings.getByLabel("Language");
+  await expect(language).toBeFocused();
+  await page.keyboard.press("ArrowDown");
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-  const localized = page.getByRole("dialog", { name: "Configurações" });
+  const localized = page.getByRole("region", { name: "Configurações" });
   await expect(localized).toBeVisible();
 
   await page.keyboard.press("Tab");
-  const light = localized.getByRole("radio", { name: "Claro" });
-  await expect(light).toBeFocused();
-  await page.keyboard.press("ArrowRight");
+  const theme = localized.getByLabel("Tema");
+  await expect(theme).toBeFocused();
+  await page.keyboard.press("ArrowDown");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   await page.keyboard.press("Tab");
@@ -175,11 +236,10 @@ test("completes a keyboard-only run-through", async ({ page }) => {
   await expect(
     localized.getByRole("checkbox", { name: "Pausar ao perder foco da aba" }),
   ).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(localized.getByRole("button", { name: "Fechar configurações" })).toBeFocused();
-  await page.keyboard.press("Enter");
+
+  await page.keyboard.press("Escape");
   await expect(localized).toHaveCount(0);
-  await expect(menu).toBeFocused();
+  await expect(page.getByRole("button", { name: "Configurações" })).toBeFocused();
 });
 
 test("keeps borders and focus visible in forced-colors mode", async ({ page }) => {
@@ -187,6 +247,7 @@ test("keeps borders and focus visible in forced-colors mode", async ({ page }) =
   await openWithSettings(page, "light", "en");
   await expect(page.getByRole("grid", { name: "Sudoku board" })).toBeVisible();
 
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
@@ -243,13 +304,13 @@ test("keeps borders and focus visible in forced-colors mode", async ({ page }) =
   expect(styles?.activeOutlineStyle).not.toBe("none");
   expect(Number.parseFloat(styles?.activeOutlineWidth ?? "0")).toBeGreaterThanOrEqual(2);
 
-  await page.getByRole("button", { name: "Menu" }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  const dialogBorder = await dialog.evaluate((element) => {
+  await page.getByRole("button", { name: "Settings" }).click();
+  const panel = page.getByRole("region", { name: "Settings" });
+  await expect(panel).toBeVisible();
+  const panelBorder = await panel.evaluate((element) => {
     const style = getComputedStyle(element);
     return { style: style.borderTopStyle, width: style.borderTopWidth };
   });
-  expect(dialogBorder.style).not.toBe("none");
-  expect(Number.parseFloat(dialogBorder.width)).toBeGreaterThanOrEqual(1);
+  expect(panelBorder.style).not.toBe("none");
+  expect(Number.parseFloat(panelBorder.width)).toBeGreaterThanOrEqual(1);
 });

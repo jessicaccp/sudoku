@@ -51,6 +51,9 @@ for (const viewport of viewports) {
         const buttonProblems = await page.evaluate(() => {
           const problems: string[] = [];
           for (const button of Array.from(document.querySelectorAll("button"))) {
+            if (button.closest("[hidden]")) {
+              continue;
+            }
             const rect = button.getBoundingClientRect();
             const name = button.getAttribute("aria-label") ?? button.textContent ?? "";
             if (rect.width < 44 || rect.height < 44) {

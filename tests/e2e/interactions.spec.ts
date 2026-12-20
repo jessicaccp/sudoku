@@ -69,3 +69,23 @@ test("handles pointer, touch, keyboard, notes and digit pad interactions", async
   await expect(dialog).toHaveCount(0);
   await expect(selected).toBeFocused();
 });
+
+test("keeps a tooltip visible while the pointer moves over it", async ({ page }) => {
+  await page.goto("/");
+  const pause = page.getByRole("button", { name: "Pause" });
+  await pause.hover();
+  const tooltip = page.getByText("Pause", { exact: true });
+  await expect(tooltip).toBeVisible();
+  const tooltipBox = await tooltip.boundingBox();
+  expect(tooltipBox).not.toBeNull();
+  if (tooltipBox) {
+    await page.mouse.move(
+      tooltipBox.x + tooltipBox.width / 2,
+      tooltipBox.y + tooltipBox.height / 2,
+      { steps: 5 },
+    );
+  }
+  await expect(tooltip).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toHaveCount(0);
+});
