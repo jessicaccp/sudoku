@@ -24,7 +24,12 @@ export function WinPanel({ state, onPlayAgain }: WinPanelProps) {
       <h2 className="m-0 text-xl font-semibold">{t("win.title")}</h2>
       <p className="m-0 text-sm">{t("win.time", { time: formatTime(state.elapsedMs) })}</p>
       <p className="m-0 text-sm text-text-muted">{tPlural("mistakes", state.mistakes)}</p>
-      <ControlButton ref={buttonRef} onClick={onPlayAgain}>
+      <ControlButton
+        ref={buttonRef}
+        variant="soft"
+        className="focus-visible:bg-accent focus-visible:text-accent-contrast focus-visible:outline-none"
+        onClick={onPlayAgain}
+      >
         {t("win.newGame")}
       </ControlButton>
     </div>
