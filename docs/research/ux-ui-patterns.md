@@ -45,20 +45,21 @@ Starting a new Sudoku replaces the current board, notes, history and timer, so t
 
 ## Recommendations for this project
 
-| Area                   | Recommendation                                                                                                                                                                  | Evidence basis                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Action row and top bar | Icon-only 44px buttons with translated accessible names, recognizable icons and custom tooltips that appear on hover and keyboard focus, close on Escape and stay while hovered | NN/g icon usability, WCAG 1.4.11, 1.4.13 and 2.5.8           |
-| Settings entry         | Gear button that toggles a non-modal disclosure panel with language and theme selects and board option checkboxes styled as switches                                            | APG disclosure, WCAG 2.4.11                                  |
-| Settings dismissal     | Close on Escape, outside pointer press and focus leaving the trigger and panel; return focus to the trigger on Escape                                                           | APG disclosure, WCAG 2.4.11                                  |
-| Difficulty             | Disclosure button showing the current difficulty with a chevron, opening four buttons; choosing any difficulty starts a new game after the guard                                | APG disclosure, native select tradeoff                       |
-| Interrupting a game    | Native modal dialog with role `alertdialog`, `aria-modal`, title and description references; specific consequence text; outcome labels; least destructive action focused first  | APG alertdialog and modal dialog, NN/g confirmation guidance |
-| Feedback               | Keep existing polite announcements for conflict, generation failure and language changes; modal dialog semantics carry the confirmation message to assistive technology         | WCAG 4.1.3                                                   |
+| Area                   | Recommendation                                                                                                                                                                                                                                   | Evidence basis                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Action row and top bar | Icon-only 44px buttons with translated accessible names, recognizable icons and custom tooltips that appear on hover and keyboard focus, close on Escape and stay while hovered; the action row later restored visible labels for mobile clarity | NN/g icon usability, WCAG 1.4.11, 1.4.13 and 2.5.8           |
+| Settings entry         | Gear button that toggles a non-modal disclosure panel with language and theme selects and board option checkboxes styled as switches                                                                                                             | APG disclosure, WCAG 2.4.11                                  |
+| Settings dismissal     | Close on Escape, outside pointer press and focus leaving the trigger and panel; return focus to the trigger on Escape                                                                                                                            | APG disclosure, WCAG 2.4.11                                  |
+| Difficulty             | Disclosure button showing the current difficulty with a chevron, opening four buttons; choosing any difficulty starts a new game after the guard                                                                                                 | APG disclosure, native select tradeoff                       |
+| Interrupting a game    | Native modal dialog with role `alertdialog`, `aria-modal`, title and description references; specific consequence text; outcome labels; least destructive action focused first                                                                   | APG alertdialog and modal dialog, NN/g confirmation guidance |
+| Feedback               | Keep existing polite announcements for conflict, generation failure and language changes; modal dialog semantics carry the confirmation message to assistive technology                                                                          | WCAG 4.1.3                                                   |
 
-These recommendations were adopted, replacing the settings dialog and icon-plus-label controls; the spec and design were updated with the implementation.
+These recommendations were adopted, replacing the settings dialog; the spec and design were updated with the implementation.
 
 ## Adopted decisions
 
 - Accepted the icon-only tradeoff with tooltips, rather than always-visible text labels; NN/g recommends visible labels.
+- A later feedback round kept visible labels on the action row and soft surfaces on the digit pad for mobile clarity; icon-only with tooltips is now limited to pause and settings.
 - Replaced the native `<dialog>` settings surface with a non-modal disclosure panel and updated the spec lines for settings and dialog semantics.
 - Chose four difficulty action buttons over a native `<select>`, so choosing the current difficulty can start another game at the same level.
 - Adopted `lucide-react` for the new icon set per the existing recommendation in `docs/research/react-libraries.md`; build size and audit evidence are recorded there.
