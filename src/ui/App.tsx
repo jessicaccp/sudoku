@@ -11,9 +11,9 @@ import { Board } from "./Board";
 import { ControlButton } from "./ControlButton";
 import { DigitPad } from "./DigitPad";
 import { LocaleProvider, useLocale } from "./i18n/context";
-import { SettingsDialog } from "./SettingsDialog";
+import { NewGameDialog } from "./NewGameDialog";
 import { ShortcutsDialog } from "./ShortcutsDialog";
-import { TopBar } from "./TopBar";
+import { TopBar, type TopBarPanel } from "./TopBar";
 import { ThemeProvider } from "./theme-context";
 import { useConflictAnnouncement } from "./use-conflict-announcement";
 import { useGameShortcuts } from "./use-game-shortcuts";
@@ -94,15 +94,17 @@ interface GameViewProps {
   readonly state: GameState;
   readonly dispatch: Dispatch<GameAction>;
   readonly settings: Settings;
-  readonly settingsOpen: boolean;
+  readonly activePanel: TopBarPanel | null;
+  readonly pendingDifficulty: Difficulty | null;
   readonly shortcutsOpen: boolean;
   readonly generationStatus: GenerationStatus;
   readonly onSettingsChange: (changes: Partial<Settings>) => void;
-  readonly onOpenMenu: () => void;
-  readonly onCloseSettings: () => void;
+  readonly onPanelChange: (panel: TopBarPanel | null) => void;
   readonly onOpenShortcuts: () => void;
   readonly onCloseShortcuts: () => void;
-  readonly onStartNewGame: (difficulty: Difficulty) => void;
+  readonly onRequestNewGame: (difficulty: Difficulty) => void;
+  readonly onConfirmNewGame: () => void;
+  readonly onCancelNewGame: () => void;
   readonly onRetry: () => void;
 }
 
@@ -110,15 +112,17 @@ function GameView({
   state,
   dispatch,
   settings,
-  settingsOpen,
+  activePanel,
+  pendingDifficulty,
   shortcutsOpen,
   generationStatus,
   onSettingsChange,
-  onOpenMenu,
-  onCloseSettings,
+  onPanelChange,
   onOpenShortcuts,
   onCloseShortcuts,
-  onStartNewGame,
+  onRequestNewGame,
+  onConfirmNewGame,
+  onCancelNewGame,
   onRetry,
 }: GameViewProps) {
   const { t } = useLocale();
@@ -128,7 +132,11 @@ function GameView({
   useGameShortcuts({
     state,
     autoCleanNotes: settings.autoCleanNotes,
-    enabled: !shortcutsOpen && !settingsOpen && generationStatus === "idle",
+    enabled:
+      !shortcutsOpen &&
+      activePanel === null &&
+      pendingDifficulty === null &&
+      generationStatus === "idle",
     dispatch,
     onShowShortcuts: onOpenShortcuts,
   });
@@ -157,7 +165,7 @@ function GameView({
       </div>
     );
   } else if (state.status === "won") {
-    overlay = <WinPanel state={state} onPlayAgain={() => onStartNewGame(state.difficulty)} />;
+    overlay = <WinPanel state={state} onPlayAgain={() => onRequestNewGame(state.difficulty)} />;
   }
 
   return (
@@ -168,9 +176,12 @@ function GameView({
           elapsedMs={state.elapsedMs}
           status={state.status}
           pauseDisabled={busy}
-          menuDisabled={generationStatus === "generating"}
+          activePanel={activePanel}
+          onPanelChange={onPanelChange}
+          onSelectDifficulty={onRequestNewGame}
+          settings={settings}
+          onSettingsChange={onSettingsChange}
           onTogglePause={() => dispatch({ type: "togglePause" })}
-          onOpenMenu={onOpenMenu}
         />
         <main className="game-main">
           <div className="board-area">
@@ -208,13 +219,11 @@ function GameView({
         </main>
       </div>
       {shortcutsOpen && <ShortcutsDialog onClose={onCloseShortcuts} />}
-      {settingsOpen && (
-        <SettingsDialog
-          settings={settings}
-          initialDifficulty={state.difficulty}
-          onSettingsChange={onSettingsChange}
-          onStartNewGame={onStartNewGame}
-          onClose={onCloseSettings}
+      {pendingDifficulty && (
+        <NewGameDialog
+          difficulty={pendingDifficulty}
+          onCancel={onCancelNewGame}
+          onConfirm={onConfirmNewGame}
         />
       )}
     </div>
@@ -226,11 +235,10 @@ function GameScreen() {
   const [settings, setSettings] = useState(loadSettings);
   const [state, dispatch] = useReducer(reduceGame, initial.state);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [activePanel, setActivePanel] = useState<TopBarPanel | null>(null);
+  const [pendingDifficulty, setPendingDifficulty] = useState<Difficulty | null>(null);
   const openShortcuts = useCallback(() => setShortcutsOpen(true), []);
   const closeShortcuts = useCallback(() => setShortcutsOpen(false), []);
-  const openSettings = useCallback(() => setSettingsOpen(true), []);
-  const closeSettings = useCallback(() => setSettingsOpen(false), []);
 
   const handlePuzzle = useCallback((puzzle: Puzzle) => {
     dispatch({
@@ -267,11 +275,32 @@ function GameScreen() {
 
   const startNewGame = useCallback(
     (nextDifficulty: Difficulty) => {
-      setSettingsOpen(false);
+      setActivePanel(null);
+      setPendingDifficulty(null);
       generate(randomSeed(), nextDifficulty);
     },
     [generate],
   );
+
+  const requestNewGame = useCallback(
+    (nextDifficulty: Difficulty) => {
+      setActivePanel(null);
+      if (state && (state.status === "playing" || state.status === "paused")) {
+        setPendingDifficulty(nextDifficulty);
+        return;
+      }
+      startNewGame(nextDifficulty);
+    },
+    [state, startNewGame],
+  );
+
+  const confirmNewGame = useCallback(() => {
+    if (pendingDifficulty) {
+      startNewGame(pendingDifficulty);
+    }
+  }, [pendingDifficulty, startNewGame]);
+
+  const cancelNewGame = useCallback(() => setPendingDifficulty(null), []);
 
   return (
     <>
@@ -280,15 +309,17 @@ function GameScreen() {
           state={state}
           dispatch={dispatch}
           settings={settings}
-          settingsOpen={settingsOpen}
+          activePanel={activePanel}
+          pendingDifficulty={pendingDifficulty}
           shortcutsOpen={shortcutsOpen}
           generationStatus={generationStatus}
           onSettingsChange={changeSettings}
-          onOpenMenu={openSettings}
-          onCloseSettings={closeSettings}
+          onPanelChange={setActivePanel}
           onOpenShortcuts={openShortcuts}
           onCloseShortcuts={closeShortcuts}
-          onStartNewGame={startNewGame}
+          onRequestNewGame={requestNewGame}
+          onConfirmNewGame={confirmNewGame}
+          onCancelNewGame={cancelNewGame}
           onRetry={retry}
         />
       ) : (

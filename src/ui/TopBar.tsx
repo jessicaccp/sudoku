@@ -1,17 +1,26 @@
+import { Pause, Play } from "lucide-react";
 import type { Difficulty } from "../domain/types";
 import type { GameStatus } from "../game/types";
-import { ControlButton } from "./ControlButton";
+import type { Settings as SettingsState } from "../storage/settings";
+import { DifficultyMenu } from "./DifficultyMenu";
+import { IconButton } from "./IconButton";
 import { useLocale } from "./i18n/context";
-import { MenuIcon, PauseIcon, PlayIcon } from "./icons";
+import { ICON_PROPS } from "./icon-props";
+import { SettingsMenu } from "./SettingsMenu";
+
+export type TopBarPanel = "difficulty" | "settings";
 
 interface TopBarProps {
   readonly difficulty: Difficulty;
   readonly elapsedMs: number;
   readonly status: GameStatus;
   readonly pauseDisabled?: boolean;
-  readonly menuDisabled?: boolean;
+  readonly activePanel: TopBarPanel | null;
+  readonly onPanelChange: (panel: TopBarPanel | null) => void;
+  readonly onSelectDifficulty: (difficulty: Difficulty) => void;
+  readonly settings: SettingsState;
+  readonly onSettingsChange: (changes: Partial<SettingsState>) => void;
   readonly onTogglePause: () => void;
-  readonly onOpenMenu: () => void;
 }
 
 export function TopBar({
@@ -19,41 +28,48 @@ export function TopBar({
   elapsedMs,
   status,
   pauseDisabled = false,
-  menuDisabled = false,
+  activePanel,
+  onPanelChange,
+  onSelectDifficulty,
+  settings,
+  onSettingsChange,
   onTogglePause,
-  onOpenMenu,
 }: TopBarProps) {
   const { t, formatTime } = useLocale();
-  const isPaused = status === "paused";
+  const paused = status === "paused";
+  const pauseLabel = t(paused ? "resume.action" : "pause.action");
 
   return (
-    <header className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-      <h1 className="m-0 text-xl font-semibold tracking-tight">{t("app.title")}</h1>
-      <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
-        <span className="rounded-md bg-surface-muted px-2.5 py-1 text-sm font-medium text-text-muted">
-          {t(`difficulty.${difficulty}`)}
-        </span>
-        <div className="flex items-center gap-2">
-          <span className="text-base font-medium">
-            <span className="sr-only">{t("timer.label")}</span>
-            <span>{formatTime(elapsedMs)}</span>
-          </span>
-          <ControlButton
-            aria-label={t(isPaused ? "resume.action" : "pause.action")}
-            disabled={status === "won" || pauseDisabled}
-            onClick={onTogglePause}
-          >
-            {isPaused ? <PlayIcon /> : <PauseIcon />}
-          </ControlButton>
-          <ControlButton
-            aria-label={t("menu.action")}
-            aria-haspopup="dialog"
-            disabled={menuDisabled}
-            onClick={onOpenMenu}
-          >
-            <MenuIcon />
-          </ControlButton>
-        </div>
+    <header className="flex w-full flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <div className="flex items-center gap-2">
+        <h1 className="m-0 text-lg font-semibold tracking-tight sm:text-xl">{t("app.title")}</h1>
+        <DifficultyMenu
+          difficulty={difficulty}
+          open={activePanel === "difficulty"}
+          onOpen={() => onPanelChange("difficulty")}
+          onClose={() => onPanelChange(null)}
+          onSelect={onSelectDifficulty}
+        />
+      </div>
+      <div className="flex items-center gap-1.5 sm:gap-2">
+        <p className="m-0 text-sm font-medium tabular-nums text-text sm:text-base">
+          <span className="sr-only">{t("timer.label")} </span>
+          {formatTime(elapsedMs)}
+        </p>
+        <IconButton
+          label={pauseLabel}
+          disabled={status === "won" || pauseDisabled}
+          onClick={onTogglePause}
+        >
+          {paused ? <Play {...ICON_PROPS} /> : <Pause {...ICON_PROPS} />}
+        </IconButton>
+        <SettingsMenu
+          settings={settings}
+          open={activePanel === "settings"}
+          onOpen={() => onPanelChange("settings")}
+          onClose={() => onPanelChange(null)}
+          onSettingsChange={onSettingsChange}
+        />
       </div>
     </header>
   );

@@ -21,7 +21,7 @@ describe("App", () => {
   it("renders the game shell with top bar, board, actions and digit pad", () => {
     render(<App />);
     expect(screen.getByRole("heading", { level: 1, name: "Sudoku" })).toBeInTheDocument();
-    expect(screen.getByText("Easy")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Difficulty: Easy" })).toBeInTheDocument();
     expect(screen.getByText("Time")).toBeInTheDocument();
     expect(screen.getByText("00:00")).toBeInTheDocument();
     expect(screen.getByRole("grid", { name: "Sudoku board" })).toBeInTheDocument();
@@ -31,7 +31,7 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: "Erase" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Notes" })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Menu" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Settings" })).toBeEnabled();
     const pad = screen.getByRole("group", { name: "Digits" });
     expect(within(pad).getAllByRole("button")).toHaveLength(9);
   });
@@ -146,42 +146,106 @@ describe("App", () => {
     expect(firstCell).toHaveFocus();
   });
 
-  it("opens settings from Menu, saves options, changes language and theme, and starts a game", async () => {
+  it("opens the settings panel, saves options, and switches language and theme", async () => {
     const user = userEvent.setup();
     render(<App />);
-    const menu = screen.getByRole("button", { name: "Menu" });
-    await user.click(menu);
-    const dialog = screen.getByRole("dialog", { name: "Settings" });
-    expect(dialog).toHaveFocus();
+    const trigger = screen.getByRole("button", { name: "Settings" });
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const panel = screen.getByRole("region", { name: "Settings" });
+    expect(panel).toBeVisible();
 
-    const highlightPeers = within(dialog).getByRole("checkbox", { name: "Highlight peers" });
+    const highlightPeers = within(panel).getByRole("checkbox", { name: "Highlight peers" });
     expect(highlightPeers).toBeChecked();
     await user.click(highlightPeers);
     expect(highlightPeers).not.toBeChecked();
     expect(loadSettings().highlightPeers).toBe(false);
 
-    await user.click(within(dialog).getByRole("radio", { name: "Dark" }));
+    await user.selectOptions(within(panel).getByLabelText("Theme"), "dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(loadSettings().theme).toBe("dark");
 
-    await user.click(within(dialog).getByRole("radio", { name: "Português" }));
+    await user.selectOptions(within(panel).getByLabelText("Language"), "pt-BR");
     expect(loadSettings().language).toBe("pt-BR");
-    const localizedDialog = screen.getByRole("dialog", { name: "Configurações" });
-    expect(within(screen.getByRole("banner")).getByText("Fácil")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Configurações" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    expect(
+      within(screen.getByRole("banner")).getByRole("button", { name: "Dificuldade: Fácil" }),
+    ).toBeInTheDocument();
 
-    await user.selectOptions(within(localizedDialog).getByLabelText("Dificuldade"), "hard");
-    await user.click(within(localizedDialog).getByRole("button", { name: "Iniciar novo jogo" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByText("Difícil")).toBeInTheDocument();
-    expect(new URLSearchParams(window.location.search).get("d")).toBe("hard");
-
-    await user.click(menu);
-    const reopened = screen.getByRole("dialog", { name: "Configurações" });
     await user.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.queryByRole("dialog", { name: "Configurações" })).not.toBeInTheDocument();
-    expect(reopened).not.toBeInTheDocument();
-    expect(menu).toHaveFocus();
+    expect(screen.queryByRole("region", { name: "Configurações" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Configurações" })).toHaveFocus();
+  });
+
+  it("closes the settings panel on an outside press and when focus leaves", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const trigger = screen.getByRole("button", { name: "Settings" });
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await user.click(screen.getByRole("heading", { level: 1, name: "Sudoku" }));
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(trigger);
+    const panel = screen.getByRole("region", { name: "Settings" });
+    await user.tab();
+    expect(within(panel).getByLabelText("Language")).toHaveFocus();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    for (let step = 0; step < 6; step += 1) {
+      await user.tab();
+    }
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("asks before starting a new game while playing and restores focus on cancel", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const trigger = screen.getByRole("button", { name: "Difficulty: Easy" });
+    await user.click(trigger);
+    const chooser = screen.getByRole("region", { name: "Choose a difficulty" });
+    expect(within(chooser).getByRole("button", { name: "Easy" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await user.click(within(chooser).getByRole("button", { name: "Hard" }));
+
+    const dialog = screen.getByRole("alertdialog", { name: "Start a new game?" });
+    expect(dialog).toHaveAccessibleDescription(
+      "Starting a Hard puzzle will end your current game.",
+    );
+    const cancel = within(dialog).getByRole("button", { name: "Keep playing" });
+    expect(cancel).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Difficulty: Easy" })).toBeInTheDocument();
+  });
+
+  it("starts the selected difficulty after confirmation", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const trigger = screen.getByRole("button", { name: "Difficulty: Easy" });
+    await user.click(trigger);
+    await user.click(screen.getByRole("button", { name: "Hard" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Start a new game?" });
+    await user.click(within(dialog).getByRole("button", { name: "Start new game" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Difficulty: Hard" })).toBeInTheDocument();
+    expect(new URLSearchParams(window.location.search).get("d")).toBe("hard");
+  });
+
+  it("asks before replacing a paused game", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    await user.click(screen.getByRole("button", { name: "Difficulty: Easy" }));
+    await user.click(screen.getByRole("button", { name: "Medium" }));
+    expect(screen.getByRole("alertdialog", { name: "Start a new game?" })).toBeVisible();
   });
 
   it("persists the game and restores it on reload", async () => {
@@ -215,7 +279,7 @@ describe("App", () => {
   it("restores a seed and difficulty from the URL", async () => {
     window.history.replaceState(null, "", "/?seed=known-seed&d=easy");
     render(<App />);
-    expect(screen.getByText("Easy")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Difficulty: Easy" })).toBeInTheDocument();
     window.dispatchEvent(new Event("pagehide"));
     expect(loadGame()?.seed).toBe("known-seed");
   });
@@ -260,7 +324,8 @@ describe("App", () => {
 
     await user.click(playAgain);
     expect(screen.queryByRole("heading", { name: "Puzzle solved" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Menu" })).toBeEnabled();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Settings" })).toBeEnabled();
   });
 
   it("announces conflicts through the polite live region and clears the message when resolved", async () => {

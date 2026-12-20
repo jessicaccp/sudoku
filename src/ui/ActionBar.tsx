@@ -1,8 +1,7 @@
-import { ControlButton } from "./ControlButton";
+import { Eraser, PencilLine, Redo2, Undo2 } from "lucide-react";
+import { IconButton } from "./IconButton";
 import { useLocale } from "./i18n/context";
-import { EraseIcon, NotesIcon, RedoIcon, UndoIcon } from "./icons";
-
-const ACTION_BUTTON_CLASSES = "flex-col gap-0.5 text-xs sm:flex-row sm:gap-1.5 sm:text-sm";
+import { ICON_PROPS } from "./icon-props";
 
 interface ActionBarProps {
   readonly notesMode: boolean;
@@ -29,35 +28,41 @@ export function ActionBar({
 
   return (
     <div className="grid w-full grid-cols-4 gap-1.5">
-      <ControlButton
-        className={ACTION_BUTTON_CLASSES}
+      <IconButton
+        label={t("undo.action")}
+        tooltipAlign="start"
+        className="w-full"
         disabled={disabled || !canUndo}
         onClick={onUndo}
       >
-        <UndoIcon />
-        <span>{t("undo.action")}</span>
-      </ControlButton>
-      <ControlButton
-        className={ACTION_BUTTON_CLASSES}
+        <Undo2 {...ICON_PROPS} />
+      </IconButton>
+      <IconButton
+        label={t("redo.action")}
+        className="w-full"
         disabled={disabled || !canRedo}
         onClick={onRedo}
       >
-        <RedoIcon />
-        <span>{t("redo.action")}</span>
-      </ControlButton>
-      <ControlButton className={ACTION_BUTTON_CLASSES} disabled={disabled} onClick={onErase}>
-        <EraseIcon />
-        <span>{t("erase.action")}</span>
-      </ControlButton>
-      <ControlButton
-        className={ACTION_BUTTON_CLASSES}
+        <Redo2 {...ICON_PROPS} />
+      </IconButton>
+      <IconButton
+        label={t("erase.action")}
+        className="w-full"
+        disabled={disabled}
+        onClick={onErase}
+      >
+        <Eraser {...ICON_PROPS} />
+      </IconButton>
+      <IconButton
+        label={t("notes.action")}
+        tooltipAlign="end"
+        className="w-full"
         aria-pressed={notesMode}
         disabled={disabled}
         onClick={onToggleNotes}
       >
-        <NotesIcon />
-        <span>{t("notes.action")}</span>
-      </ControlButton>
+        <PencilLine {...ICON_PROPS} />
+      </IconButton>
     </div>
   );
 }

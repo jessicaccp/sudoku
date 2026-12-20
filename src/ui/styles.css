@@ -246,7 +246,7 @@
   }
 
   .shortcuts-dialog,
-  .settings-dialog {
+  .confirm-dialog {
     width: min(32rem, calc(100vw - 2rem));
     max-height: calc(100dvh - 2rem);
     margin: auto;
@@ -260,16 +260,52 @@
   }
 
   .shortcuts-dialog::backdrop,
-  .settings-dialog::backdrop {
+  .confirm-dialog::backdrop {
     background-color: rgb(0 0 0 / 0.55);
   }
 
-  .settings-dialog input[type="radio"],
-  .settings-dialog input[type="checkbox"] {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin: 0;
-    accent-color: var(--accent);
+  .settings-panel[hidden] {
+    display: none;
+  }
+
+  .switch-track {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    width: 2.75rem;
+    height: 1.5rem;
+    padding: 0.1875rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
+    background-color: var(--surface-muted);
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .switch-knob {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background-color: var(--surface-raised);
+    box-shadow: 0 0 0 1px var(--border-strong);
+    transition: transform 120ms ease;
+  }
+
+  .switch-input:checked + .switch-track {
+    border-color: var(--accent);
+    background-color: var(--accent);
+  }
+
+  .switch-input:checked + .switch-track .switch-knob {
+    transform: translateX(1.25rem);
+    box-shadow: none;
+  }
+
+  .switch-input:focus-visible + .switch-track {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
 
   .board-overlay {
@@ -354,7 +390,7 @@
   .sudoku-board,
   .sudoku-cell,
   .shortcuts-dialog,
-  .settings-dialog {
+  .confirm-dialog {
     border-color: CanvasText;
   }
 
