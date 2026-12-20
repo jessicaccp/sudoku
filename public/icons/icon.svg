@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Sudoku</title>
+  <rect width="512" height="512" fill="#fcfcf9"/>
+  <rect x="96" y="96" width="320" height="320" rx="20" fill="#ffffff" stroke="#171b1f" stroke-width="22"/>
+  <rect x="202.67" y="202.67" width="106.66" height="106.66" fill="#2063b0"/>
+  <path d="M202.67 107v298M309.33 107v298M107 202.67h298M107 309.33h298" stroke="#535558" stroke-width="12"/>
+  <rect x="96" y="96" width="320" height="320" rx="20" fill="none" stroke="#171b1f" stroke-width="22"/>
+  <text x="256" y="287" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="86" font-weight="700" fill="#ffffff">5</text>
+</svg>

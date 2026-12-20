@@ -1,0 +1,7 @@
+# pnpm 11 reads settings from here; force a patched glob under workbox-build.
+# Excludes keep the locked override versions accepted by pnpm's release-age check.
+minimumReleaseAgeExclude:
+  - glob@15.0.9
+  - minimatch@11.0.19
+overrides:
+  workbox-build>glob: 15.0.9

@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
 const CONTENT_SECURITY_POLICY = [
@@ -54,7 +55,44 @@ function prePaintThemeScript(): Plugin {
 
 export default defineConfig({
   base: "./",
-  plugins: [react(), tailwindcss(), contentSecurityPolicy(), prePaintThemeScript()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    contentSecurityPolicy(),
+    prePaintThemeScript(),
+    VitePWA({
+      registerType: "autoUpdate",
+      injectRegister: false,
+      manifest: {
+        name: "Sudoku",
+        short_name: "Sudoku",
+        description: "Unlimited Sudoku puzzles with a minimalist interface.",
+        lang: "en",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#fcfcf9",
+        theme_color: "#fcfcf9",
+        icons: [
+          { src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          {
+            src: "icons/icon-maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
+      },
+      includeAssets: ["icons/icon.svg", "icons/apple-touch-icon.png"],
+      workbox: {
+        globPatterns: ["**/*.{js,css,html}"],
+        navigateFallback: "index.html",
+        clientsClaim: true,
+        skipWaiting: true,
+      },
+    }),
+  ],
   test: {
     environment: "jsdom",
     setupFiles: ["./src/setupTests.ts"],
