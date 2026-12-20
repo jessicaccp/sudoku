@@ -18,8 +18,8 @@ export function parseGameQuery(search: string): GameQuery | null {
   } catch {
     return null;
   }
-  const seed = parameters.get("seed");
-  const difficulty = parameters.get("d");
+  const seed = parameters.get("game");
+  const difficulty = parameters.get("level");
   if (!isValidSeed(seed) || !isDifficulty(difficulty)) {
     return null;
   }
@@ -28,7 +28,7 @@ export function parseGameQuery(search: string): GameQuery | null {
 
 export function buildGameQuery(seed: string, difficulty: Difficulty): string {
   const parameters = new URLSearchParams();
-  parameters.set("seed", seed);
-  parameters.set("d", difficulty);
+  parameters.set("game", seed);
+  parameters.set("level", difficulty);
   return `?${parameters.toString()}`;
 }

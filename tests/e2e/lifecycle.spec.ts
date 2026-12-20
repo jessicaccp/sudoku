@@ -24,7 +24,7 @@ test("persists notes across reload", async ({ page }, testInfo) => {
 
   const selected = page.locator('[role="gridcell"][aria-selected="true"]');
   await expect(selected).toHaveAccessibleName(/notes 2$/);
-  const seed = await page.evaluate(() => new URLSearchParams(window.location.search).get("seed"));
+  const seed = await page.evaluate(() => new URLSearchParams(window.location.search).get("game"));
   expect(seed).toBeTruthy();
 
   await page.reload();
@@ -33,7 +33,7 @@ test("persists notes across reload", async ({ page }, testInfo) => {
     /notes 2$/,
   );
   const restoredSeed = await page.evaluate(() =>
-    new URLSearchParams(window.location.search).get("seed"),
+    new URLSearchParams(window.location.search).get("game"),
   );
   expect(restoredSeed).toBe(seed);
 });
@@ -45,7 +45,7 @@ test("opens settings, switches language and theme, and starts a new game", async
   await page.goto("/");
   await expect(page.getByRole("grid", { name: "Sudoku board" })).toBeVisible();
   const initialSeed = await page.evaluate(() =>
-    new URLSearchParams(window.location.search).get("seed"),
+    new URLSearchParams(window.location.search).get("game"),
   );
 
   const themeToggle = page.getByRole("button", { name: "Switch to dark theme" });
@@ -97,11 +97,11 @@ test("opens settings, switches language and theme, and starts a new game", async
   await expect(page.getByRole("button", { name: "Dificuldade: Difícil" })).toBeVisible();
 
   const newSeed = await page.evaluate(() =>
-    new URLSearchParams(window.location.search).get("seed"),
+    new URLSearchParams(window.location.search).get("game"),
   );
   expect(newSeed).toBeTruthy();
   expect(newSeed).not.toBe(initialSeed);
-  expect(new URL(page.url()).searchParams.get("d")).toBe("hard");
+  expect(new URL(page.url()).searchParams.get("level")).toBe("hard");
   await expect
     .poll(() =>
       page.evaluate(() => {
@@ -115,7 +115,7 @@ test("opens settings, switches language and theme, and starts a new game", async
   await expect(page.getByRole("button", { name: "Dificuldade: Difícil" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-  expect(await page.evaluate(() => new URLSearchParams(window.location.search).get("seed"))).toBe(
+  expect(await page.evaluate(() => new URLSearchParams(window.location.search).get("game"))).toBe(
     newSeed,
   );
 

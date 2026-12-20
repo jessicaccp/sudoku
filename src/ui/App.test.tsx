@@ -273,7 +273,7 @@ describe("App", () => {
     await user.click(within(dialog).getByRole("button", { name: "Abandon" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Difficulty: Hard" })).toBeInTheDocument();
-    expect(new URLSearchParams(window.location.search).get("d")).toBe("hard");
+    expect(new URLSearchParams(window.location.search).get("level")).toBe("hard");
   });
 
   it("asks before replacing a paused game", async () => {
@@ -304,7 +304,7 @@ describe("App", () => {
     window.dispatchEvent(new Event("pagehide"));
     const saved = loadGame();
     expect(saved).not.toBeNull();
-    expect(saved?.seed).toBe(new URLSearchParams(window.location.search).get("seed"));
+    expect(saved?.seed).toBe(new URLSearchParams(window.location.search).get("game"));
 
     cleanup();
     render(<App />);
@@ -314,7 +314,7 @@ describe("App", () => {
   });
 
   it("restores a seed and difficulty from the URL", async () => {
-    window.history.replaceState(null, "", "/?seed=known-seed&d=easy");
+    window.history.replaceState(null, "", "/?game=known-seed&level=easy");
     render(<App />);
     expect(screen.getByRole("button", { name: "Difficulty: Easy" })).toBeInTheDocument();
     window.dispatchEvent(new Event("pagehide"));
@@ -387,7 +387,7 @@ describe("App", () => {
   });
 
   it("announces generation failures politely and offers a retry action", async () => {
-    window.history.replaceState(null, "", "/?seed=known-seed&d=easy");
+    window.history.replaceState(null, "", "/?game=known-seed&level=easy");
     const originalWorker = globalThis.Worker;
     globalThis.Worker = class {
       constructor() {
