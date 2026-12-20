@@ -64,7 +64,11 @@ test("handles pointer, touch, keyboard, notes and digit pad interactions", async
   await page.keyboard.press("Shift+Slash");
   const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText("Place a digit in the selected cell")).toBeVisible();
+  await expect(dialog.getByText("Place digit")).toBeVisible();
+  const actionLefts = await dialog
+    .locator("dd")
+    .evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().left)));
+  expect(new Set(actionLefts).size).toBe(1);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(selected).toBeFocused();

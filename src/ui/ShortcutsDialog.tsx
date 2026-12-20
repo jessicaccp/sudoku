@@ -1,6 +1,8 @@
-import { useEffect, useId, useRef } from "react";
+import { X } from "lucide-react";
+import { Fragment, useEffect, useId, useRef } from "react";
 import { ControlButton } from "./ControlButton";
 import { useLocale } from "./i18n/context";
+import { ICON_PROPS } from "./icon-props";
 
 interface ShortcutsDialogProps {
   readonly onClose: () => void;
@@ -59,25 +61,33 @@ export function ShortcutsDialog({ onClose }: ShortcutsDialogProps) {
         }
       }}
     >
-      <div className="flex flex-col gap-4">
-        <h2 id={titleId} className="m-0 text-lg font-semibold">
-          {t("shortcuts.title")}
-        </h2>
-        <dl className="m-0 grid gap-2 text-sm">
+      <div className="flex flex-col gap-3">
+        <div className="relative">
+          <h2 id={titleId} className="m-0 text-base leading-5 font-semibold">
+            {t("shortcuts.title")}
+          </h2>
+          <ControlButton
+            variant="ghost"
+            padding="none"
+            className="absolute -top-[0.3125rem] -right-[0.3125rem] h-7 w-7"
+            aria-label={t("shortcuts.close")}
+            onClick={onClose}
+          >
+            <X {...ICON_PROPS} />
+          </ControlButton>
+        </div>
+        <dl className="m-0 grid grid-cols-[max-content_1fr] items-baseline gap-x-3 gap-y-1.5 text-sm">
           {SHORTCUT_ROWS.map(([keys, action]) => (
-            <div key={keys} className="grid grid-cols-[minmax(7rem,auto)_1fr] items-baseline gap-4">
+            <Fragment key={keys}>
               <dt>
-                <kbd className="rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-xs">
+                <kbd className="whitespace-nowrap rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-xs">
                   {t(keys)}
                 </kbd>
               </dt>
-              <dd className="m-0">{t(action)}</dd>
-            </div>
+              <dd className="m-0 whitespace-nowrap">{t(action)}</dd>
+            </Fragment>
           ))}
         </dl>
-        <ControlButton className="self-end" onClick={onClose}>
-          {t("shortcuts.close")}
-        </ControlButton>
       </div>
     </dialog>
   );

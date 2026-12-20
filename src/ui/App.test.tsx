@@ -125,7 +125,7 @@ describe("App", () => {
     await user.keyboard("?");
 
     const dialog = screen.getByRole("dialog", { name: "Keyboard shortcuts" });
-    expect(within(dialog).getByText("Place a digit in the selected cell")).toBeInTheDocument();
+    expect(within(dialog).getByText("Place digit")).toBeInTheDocument();
     expect(dialog).toHaveFocus();
     const closeButton = within(dialog).getByRole("button", { name: "Close" });
     await user.tab();

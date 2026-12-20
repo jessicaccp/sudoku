@@ -301,12 +301,13 @@
 
   .shortcuts-dialog,
   .confirm-dialog {
-    width: min(32rem, calc(100vw - 2rem));
+    width: min(20rem, calc(100vw - 1rem));
+    max-width: calc(100vw - 1rem);
     max-height: calc(100dvh - 2rem);
     margin: auto;
-    padding: 1.25rem;
+    padding: 0.75rem;
     overflow: auto;
-    border: 1px solid var(--border-strong);
+    border: 0;
     border-radius: 0.5rem;
     background-color: var(--surface-raised);
     color: var(--text);
@@ -316,13 +317,6 @@
   .shortcuts-dialog::backdrop,
   .confirm-dialog::backdrop {
     background-color: rgb(0 0 0 / 0.55);
-  }
-
-  .confirm-dialog {
-    width: min(20rem, calc(100vw - 1rem));
-    max-width: calc(100vw - 1rem);
-    padding: 0.75rem;
-    border: 0;
   }
 
   .settings-panel[hidden] {
